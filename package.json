@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "preinstall": "node scripts/check-deps.mjs",
+    "predev": "node scripts/check-deps.mjs",
     "dev": "vite --host",
+    "prebuild": "node scripts/check-deps.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -12,8 +12,8 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 import { EASE_OUT_EXPO } from '../lib/motion';
 
 const defaultProfile = {
-  name: 'Chale Gobena',
-  email: 'chale@soleva.store',
+  name: 'Chalex Gobena',
+  email: 'chalex@soleva.store',
   phone: '+1 (555) 000-0124',
   city: 'Portland, OR',
   size: 'US 9',
@@ -41,10 +41,10 @@ const ProfilePage = () => {
       const savedProfile = localStorage.getItem('soleva_profile');
       if (!savedProfile) return defaultProfile;
       const saved = JSON.parse(savedProfile);
-      // Replace the old placeholder owner (Alex Morgan) if it was ever saved.
-      if (saved.name === 'Alex Morgan') {
+      // Replace earlier placeholder owners (Alex Morgan, Chale Gobena) if they were ever saved.
+      if (saved.name === 'Alex Morgan' || saved.name === 'Chale Gobena') {
         saved.name = defaultProfile.name;
-        if (/^alex@sole(flow|va)\.store$/.test(saved.email || '')) saved.email = defaultProfile.email;
+        if (/^(alex|chale)@sole(flow|va)\.store$/.test(saved.email || '')) saved.email = defaultProfile.email;
       }
       return { ...defaultProfile, ...saved };
     } catch {
