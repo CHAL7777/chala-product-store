@@ -1,4 +1,3 @@
-import React from 'react'
 import all_product from '../data/all_product'
 import Item from './Item'
 

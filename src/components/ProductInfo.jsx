@@ -1,175 +1,258 @@
-import React, { useState, useContext } from 'react';
-import { Star, ShoppingBag, Heart, ShieldCheck, Truck, RotateCcw, Plus, Minus } from 'lucide-react';
-import { ShopContext } from '../context/ShopContext';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Heart, Minus, Plus, Ruler, ShoppingBag, Truck } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
-import { Badge } from './ui/Skeleton';
+import { useUI } from '../context/UIContext';
+import Price from './ui/Price';
+import Stars from './ui/Stars';
+import Swatches from './ui/Swatches';
+import Description from './Description';
+import SizeGuide from './SizeGuide';
+import { nikeThumb } from '../lib/images';
+import { categoryShoesLabel } from '../lib/labels';
+import { formatDeliveryWindow, formatPrice } from '../lib/pricing';
+import { EASE_OUT_EXPO } from '../lib/motion';
 
 const ProductInfo = ({ product }) => {
-  const { addToCart } = useContext(ShopContext);
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToast } = useToast();
+  const { addToBag } = useUI();
 
-  const [selectedSize, setSelectedSize] = useState(product.sizes ? product.sizes[0] : 'UK 8');
+  const [selectedSize, setSelectedSize] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [sizeError, setSizeError] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [status, setStatus] = useState('idle'); // idle | adding | added
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [showSticky, setShowSticky] = useState(false);
+  const ctaRef = useRef(null);
+  const sizeRef = useRef(null);
 
-  const price = product.price || product.new_price;
-  const originalPrice = product.originalPrice || product.old_price;
-  const rating = product.rating || 4.8;
-  const reviewCount = product.reviewCount || 128;
   const inWishlist = isInWishlist(product.id);
+  const soldOut = product.inStock === false;
 
-  const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product.id);
+  // Reset selections when navigating between products
+  useEffect(() => {
+    setSelectedSize(null);
+    setQuantity(1);
+    setSizeError(false);
+    setStatus('idle');
+  }, [product.id]);
+
+  // Sticky mobile purchase bar
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el) return undefined;
+    // Visible whenever the main CTA is off-screen (above or below).
+    const io = new IntersectionObserver(([e]) => setShowSticky(!e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const handleAdd = () => {
+    if (soldOut) return;
+    if (product.sizes?.length && !selectedSize) {
+      setSizeError(true);
+      setShakeKey((k) => k + 1);
+      sizeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
     }
-    addToast(`Added ${quantity}× ${product.name} (${selectedSize}) to cart!`, 'success');
+    setStatus('adding');
+    setTimeout(() => {
+      addToBag(product, { size: selectedSize, quantity });
+      setStatus('added');
+      setTimeout(() => setStatus('idle'), 1800);
+    }, 350);
   };
 
-  const handleToggleWishlist = () => {
+  const handleWishlist = () => {
     toggleWishlist(product.id);
-    addToast(
-      inWishlist
-        ? `Removed ${product.name} from wishlist`
-        : `Added ${product.name} to wishlist`,
-      'info'
-    );
+    addToast(inWishlist ? `Removed ${product.name} from your wishlist` : `Saved ${product.name} to your wishlist`, 'info');
   };
+
+  const label =
+    status === 'adding' ? 'Adding…' : status === 'added' ? 'Added to bag' : soldOut ? 'Sold out' : 'Add to bag';
 
   return (
-    <div className="space-y-6">
-      {/* Category & Status */}
-      <div className="flex items-center justify-between">
-        <span className="uppercase text-xs font-bold tracking-widest text-brand">
-          {product.category}'s Footwear
-        </span>
-        <Badge variant={product.inStock !== false ? 'success' : 'sale'}>
-          {product.inStock !== false ? 'In Stock' : 'Out of Stock'}
-        </Badge>
+    <div className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink/50">{categoryShoesLabel(product.category)}</span>
+        {product.isNew && <span className="chip bg-ink text-white">New</span>}
+        {product.limited && <span className="chip bg-ember text-white">Limited</span>}
       </div>
 
-      {/* Title */}
-      <h1 className="text-3xl lg:text-4xl font-extrabold text-zinc-100 tracking-tight leading-tight">
-        {product.name}
-      </h1>
+      <h1 className="mt-3 font-display text-[2.75rem] leading-[0.9] text-ink sm:text-6xl">{product.name}</h1>
 
-      {/* Ratings */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center text-amber-400 gap-1">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              size={16}
-              className={i < Math.floor(rating) ? 'fill-current' : 'text-zinc-700'}
-            />
-          ))}
-        </div>
-        <span className="text-sm font-semibold text-zinc-200">{rating}</span>
-        <span className="text-sm text-zinc-500">({reviewCount} customer reviews)</span>
-      </div>
+      <button
+        type="button"
+        onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        className="mt-4 inline-flex items-center gap-2 text-sm text-ink/60 hover:text-ink"
+      >
+        <Stars rating={product.rating} />
+        <span className="font-semibold text-ink">{product.rating}</span>
+        <span>· {product.reviewCount} reviews</span>
+      </button>
 
-      {/* Price */}
-      <div className="flex items-baseline gap-3 py-2 border-y border-zinc-800">
-        <span className="text-3xl font-black text-zinc-100">${price.toFixed(2)}</span>
-        {originalPrice > price && (
-          <span className="text-lg text-zinc-500 line-through">
-            ${originalPrice.toFixed(2)}
+      <Price price={product.price} originalPrice={product.originalPrice} size="xl" showBadge className="mt-6" />
+      <p className="mt-1 text-xs text-ink/45">Tax included. Free delivery on orders over $100.</p>
+
+      {/* Colour */}
+      <div className="mt-8">
+        <p className="text-sm text-ink/60">
+          Colour: <span className="font-semibold text-ink">{product.colorway}</span>
+        </p>
+        <div className="mt-3 flex items-center gap-3">
+          <span className="tile block aspect-square w-16 rounded-xl ring-2 ring-ink ring-offset-2 ring-offset-bone" aria-hidden="true">
+            <img src={nikeThumb(product.images[0])} alt="" className="product-photo h-full w-full object-cover" width="144" height="144" />
           </span>
-        )}
-        {originalPrice > price && (
-          <Badge variant="sale">Save ${(originalPrice - price).toFixed(2)}</Badge>
-        )}
+          <Swatches colors={product.swatches} size="md" label={product.colorway} />
+        </div>
       </div>
 
-      {/* Description */}
-      <p className="text-zinc-300 text-sm leading-relaxed">
-        {product.description}
-      </p>
-
-      {/* Size Selector */}
-      {product.sizes && product.sizes.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-semibold text-zinc-300 uppercase tracking-wider">Select Size</span>
-            <button className="text-brand hover:underline font-medium">Size Guide</button>
+      {/* Size */}
+      {product.sizes?.length > 0 && (
+        <div ref={sizeRef} className="mt-8">
+          <div className="flex items-center justify-between">
+            <p className={`text-sm font-semibold ${sizeError ? 'text-ember-600' : 'text-ink'}`} id="size-label">
+              Select size {selectedSize && <span className="font-normal text-ink/55">— {selectedSize}</span>}
+            </p>
+            <button type="button" onClick={() => setGuideOpen(true)} className="link-underline text-xs font-semibold text-ink/70 hover:text-ink">
+              <Ruler size={13} /> Size guide
+            </button>
           </div>
-          <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-            {product.sizes.map((size) => (
-              <button
-                key={size}
-                onClick={() => setSelectedSize(size)}
-                className={`py-2.5 rounded-xl text-xs font-bold transition-all border ${
-                  selectedSize === size
-                    ? 'bg-brand text-zinc-950 border-brand shadow-md shadow-brand/20'
-                    : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600'
-                }`}
-              >
-                {size}
-              </button>
-            ))}
-          </div>
+          <motion.div
+            key={shakeKey}
+            animate={sizeError ? { x: [0, -8, 8, -6, 6, 0] } : {}}
+            transition={{ duration: 0.45 }}
+            role="radiogroup"
+            aria-labelledby="size-label"
+            aria-invalid={sizeError}
+            className={`mt-3 grid grid-cols-4 gap-2 rounded-2xl sm:grid-cols-5 ${sizeError ? 'ring-2 ring-ember ring-offset-4 ring-offset-bone' : ''}`}
+          >
+            {product.sizes.map((size) => {
+              const active = selectedSize === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setSelectedSize(size);
+                    setSizeError(false);
+                  }}
+                  className={`rounded-xl border py-3.5 text-sm font-semibold transition-all duration-200 ${
+                    active ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white text-ink hover:border-ink'
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </motion.div>
+          <AnimatePresence>
+            {sizeError && (
+              <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 text-sm font-medium text-ember-600" role="alert">
+                Please select a size to continue.
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
       )}
 
-      {/* Quantity & CTA Actions */}
-      <div className="flex flex-col sm:flex-row gap-4 pt-4">
-        {/* Quantity Controls */}
-        <div className="flex items-center justify-between border border-zinc-800 bg-zinc-900 rounded-xl px-4 py-2 sm:w-36">
+      {/* Quantity + CTA */}
+      <div ref={ctaRef} className="mt-8 flex flex-col gap-3">
+        <div className="flex gap-3">
+          <div className="flex items-center rounded-full border border-ink/10 bg-white">
+            <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="p-4 text-ink/60 hover:text-ink" aria-label="Decrease quantity">
+              <Minus size={15} />
+            </button>
+            <span className="w-6 text-center font-mono text-sm" aria-live="polite" aria-label={`Quantity ${quantity}`}>
+              {quantity}
+            </span>
+            <button type="button" onClick={() => setQuantity((q) => Math.min(10, q + 1))} className="p-4 text-ink/60 hover:text-ink" aria-label="Increase quantity">
+              <Plus size={15} />
+            </button>
+          </div>
           <button
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="text-zinc-400 hover:text-zinc-100 p-1"
-            aria-label="Decrease quantity"
+            type="button"
+            onClick={handleWishlist}
+            aria-pressed={inWishlist}
+            className={`btn ml-auto border px-5 py-3.5 text-sm ${
+              inWishlist ? 'border-ink bg-ink text-ember' : 'border-ink/15 text-ink hover:border-ink'
+            }`}
           >
-            <Minus size={16} />
-          </button>
-          <span className="font-bold text-zinc-100 text-sm">{quantity}</span>
-          <button
-            onClick={() => setQuantity((q) => q + 1)}
-            className="text-zinc-400 hover:text-zinc-100 p-1"
-            aria-label="Increase quantity"
-          >
-            <Plus size={16} />
+            <Heart size={17} className={inWishlist ? 'fill-current' : ''} />
+            <span>{inWishlist ? 'Saved' : 'Favourite'}</span>
           </button>
         </div>
 
-        {/* Add to Cart Button (Does NOT force navigation) */}
-        <button
-          onClick={handleAddToCart}
-          className="btn-primary flex-1 py-3.5 text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-brand/20"
-        >
-          <ShoppingBag size={18} />
-          <span>Add To Shopping Cart</span>
-        </button>
-
-        {/* Wishlist Button */}
-        <button
-          onClick={handleToggleWishlist}
-          className={`p-3.5 rounded-xl border transition-all ${
-            inWishlist
-              ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
-              : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white'
+        <motion.button
+          type="button"
+          onClick={handleAdd}
+          disabled={soldOut || status === 'adding'}
+          whileTap={{ scale: 0.98 }}
+          className={`btn w-full py-5 text-[0.85rem] uppercase tracking-[0.12em] ${
+            status === 'added' ? 'bg-ember text-white' : 'bg-ink text-white hover:bg-ember'
           }`}
-          aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
-          <Heart size={20} className={inWishlist ? 'fill-current' : ''} />
-        </button>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={status}
+              initial={{ y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -14, opacity: 0 }}
+              transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+              className="inline-flex items-center gap-2"
+            >
+              {status === 'added' ? <Check size={18} strokeWidth={3} /> : status === 'adding' ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              ) : (
+                <ShoppingBag size={18} />
+              )}
+              {label}
+              {status === 'idle' && !soldOut && <span className="font-mono normal-case tracking-normal text-white/50">· {formatPrice(product.price * quantity)}</span>}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
+
+        <p className="flex items-center gap-2 text-sm text-ink/60">
+          <Truck size={16} className="text-ink" />
+          Order today — arrives <span className="font-semibold text-ink">{formatDeliveryWindow(new Date(), 'standard')}</span>
+        </p>
       </div>
 
-      {/* Value Badges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-zinc-800 text-xs text-zinc-400">
-        <div className="flex items-center gap-2.5">
-          <Truck size={18} className="text-brand shrink-0" />
-          <span>Free express delivery on orders over $100</span>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <RotateCcw size={18} className="text-brand shrink-0" />
-          <span>30-day hassle-free returns & exchanges</span>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck size={18} className="text-brand shrink-0" />
-          <span>100% authentic product guarantee</span>
-        </div>
+      <div className="mt-10" id="reviews">
+        <Description product={product} />
       </div>
+
+      <SizeGuide open={guideOpen} onClose={() => setGuideOpen(false)} category={product.category} highlight={selectedSize} />
+
+      {/* Sticky mobile purchase bar */}
+      <AnimatePresence>
+        {showSticky && (
+          <motion.div
+            initial={{ y: '110%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '110%' }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-bone/95 px-4 pt-3 backdrop-blur-xl lg:hidden"
+          >
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-ink">{product.name}</p>
+                <p className="text-xs text-ink/55">
+                  {formatPrice(product.price)} {selectedSize ? `· ${selectedSize}` : '· Select a size'}
+                </p>
+              </div>
+              <button type="button" onClick={handleAdd} disabled={soldOut} className="btn-primary px-6">
+                <ShoppingBag size={16} /> Add
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

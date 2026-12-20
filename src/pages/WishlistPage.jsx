@@ -1,14 +1,17 @@
-import React from 'react';
+import { Heart } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
+import { useToast } from '../context/ToastContext';
 import products from '../data/products';
 import ProductGrid from '../components/ProductGrid';
 import EmptyState from '../components/ui/EmptyState';
-import { Heart, Trash2 } from 'lucide-react';
-import { useToast } from '../context/ToastContext';
+import RelatedProducts from '../components/RelatedProducts';
+import { RevealLines } from '../components/ui/Reveal';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const WishlistPage = () => {
   const { wishlist, clearWishlist } = useWishlist();
   const { addToast } = useToast();
+  useDocumentTitle('Wishlist');
 
   const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
 
@@ -22,38 +25,34 @@ const WishlistPage = () => {
       <div className="section-container py-16">
         <EmptyState
           icon={Heart}
-          title="Your Wishlist is Empty"
-          description="Save your favorite shoes by clicking the heart icon on any product card."
-          actionText="Explore Footwear"
+          eyebrow="Wishlist"
+          title="Nothing saved yet"
+          description="Tap the heart on any pair to keep it here for later."
+          actionText="Explore sneakers"
           actionLink="/products"
         />
+        <RelatedProducts currentProductId={null} title={['Start with', 'these']} eyebrow="Trending now" />
       </div>
     );
   }
 
   return (
-    <div className="section-container py-10 space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-6">
+    <div className="section-container pb-10 pt-10 md:pt-16">
+      <div className="flex flex-col justify-between gap-4 border-b border-ink/10 pb-8 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-zinc-100 tracking-tight">
-            My Wishlist
-          </h1>
-          <p className="text-xs md:text-sm text-zinc-400 mt-1">
-            You have <span className="text-rose-400 font-bold">{wishlistedProducts.length}</span> saved item(s)
+          <p className="eyebrow mb-4 text-ink/50">
+            {wishlistedProducts.length} saved pair{wishlistedProducts.length === 1 ? '' : 's'}
           </p>
+          <RevealLines as="h1" lines={['Wishlist']} animate="show" className="font-display text-display-lg text-ink" />
         </div>
-        <button
-          onClick={handleClearWishlist}
-          className="text-xs font-semibold text-zinc-400 hover:text-rose-400 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 transition-colors"
-        >
-          <Trash2 size={14} />
-          <span>Clear Wishlist</span>
+        <button type="button" onClick={handleClearWishlist} className="link-underline self-start text-sm font-semibold text-ink/55 hover:text-ember-600 sm:self-auto">
+          Clear wishlist
         </button>
       </div>
-
-      {/* Wishlist Grid */}
-      <ProductGrid products={wishlistedProducts} />
+      <div className="pt-10">
+        <ProductGrid products={wishlistedProducts} />
+      </div>
+      <RelatedProducts currentProductId={wishlistedProducts[0]?.id} title={['More you’ll', 'love']} eyebrow="Inspired by your wishlist" />
     </div>
   );
 };

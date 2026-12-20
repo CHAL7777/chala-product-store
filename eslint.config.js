@@ -29,10 +29,19 @@ export default [
       ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
       'react/jsx-no-target-blank': 'off',
+      // The project does not use PropTypes.
+      'react/prop-types': 'off',
+      // React 18 expects the lowercase `fetchpriority` attribute.
+      'react/no-unknown-property': ['error', { ignore: ['fetchpriority'] }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    // React Three Fiber renders three.js objects whose props are not DOM attributes.
+    files: ['src/components/three/**/*.{js,jsx}'],
+    rules: { 'react/no-unknown-property': 'off' },
   },
 ]

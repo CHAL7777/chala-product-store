@@ -1,143 +1,130 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube, FaGithub } from 'react-icons/fa';
-import Logo from '../assets/logo2.png';
+import { FaGithub, FaInstagram, FaTiktok, FaYoutube } from 'react-icons/fa';
+import { ArrowUp } from 'lucide-react';
+import Logo from './ui/Logo';
+import NewsletterForm from './NewsletterForm';
 
-const Footer = () => {
-  return (
-    <footer className="bg-zinc-950 border-t border-zinc-800/80 text-zinc-400 pt-16 pb-8">
-      <div className="section-container">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-zinc-800">
-          {/* Brand & Mission */}
-          <div className="space-y-4 md:col-span-1">
-            <Link to="/" className="flex items-center gap-2">
-              <img src={Logo} alt="SoleFlow" className="max-w-[80px] invert brightness-200" />
-              <span className="font-extrabold text-xl text-zinc-100">
-                Sole<span className="text-brand">Flow</span>
-              </span>
-            </Link>
-            <p className="text-xs leading-relaxed text-zinc-400">
-              Next-generation athletic & lifestyle footwear portfolio. Designed for supreme responsiveness, stability, and streetwear aesthetics.
-            </p>
-            {/* Social Links */}
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href="https://github.com/CHAL7777"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-brand hover:border-brand transition-colors"
-                aria-label="GitHub Profile"
-              >
-                <FaGithub size={16} />
-              </a>
-              <a href="#" className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-brand hover:border-brand transition-colors" aria-label="Instagram">
-                <FaInstagram size={14} />
-              </a>
-              <a href="#" className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-brand hover:border-brand transition-colors" aria-label="Twitter">
-                <FaTwitter size={14} />
-              </a>
-              <a href="#" className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-brand hover:border-brand transition-colors" aria-label="Facebook">
-                <FaFacebookF size={14} />
-              </a>
-            </div>
-          </div>
+const COLUMNS = [
+  {
+    title: 'Shop',
+    links: [
+      { label: 'New arrivals', to: '/products?collection=new' },
+      { label: 'Best sellers', to: '/products?collection=bestsellers' },
+      { label: 'Men', to: '/mens' },
+      { label: 'Women', to: '/womens' },
+      { label: 'Kids', to: '/kids' },
+      { label: 'Limited editions', to: '/products?collection=limited' },
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      { label: 'Contact us', to: '/contact' },
+      { label: 'Order history', to: '/profile#orders' },
+      { label: 'Your bag', to: '/cart' },
+      { label: 'Wishlist', to: '/wishlist' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'Our story', to: '/#story' },
+      { label: 'Profile', to: '/profile' },
+      { label: 'Source code', href: 'https://github.com/CHAL7777/chala-product-store' },
+    ],
+  },
+];
 
-          {/* Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-zinc-100 uppercase tracking-widest">Shop Footwear</h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link to="/products" className="hover:text-zinc-100 transition-colors">All Products</Link>
-              </li>
-              <li>
-                <Link to="/mens" className="hover:text-zinc-100 transition-colors">Men's Collection</Link>
-              </li>
-              <li>
-                <Link to="/womens" className="hover:text-zinc-100 transition-colors">Women's Collection</Link>
-              </li>
-              <li>
-                <Link to="/kids" className="hover:text-zinc-100 transition-colors">Kids' Collection</Link>
-              </li>
-            </ul>
-          </div>
+const SOCIALS = [
+  { label: 'GitHub', href: 'https://github.com/CHAL7777', Icon: FaGithub },
+  { label: 'Instagram', href: 'https://instagram.com', Icon: FaInstagram },
+  { label: 'TikTok', href: 'https://tiktok.com', Icon: FaTiktok },
+  { label: 'YouTube', href: 'https://youtube.com', Icon: FaYoutube },
+];
 
-          {/* Customer Support */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-zinc-100 uppercase tracking-widest">Customer Support</h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link to="/contact" className="hover:text-zinc-100 transition-colors">Contact Us</Link>
-              </li>
-              <li>
-                <Link to="/cart" className="hover:text-zinc-100 transition-colors">View Shopping Cart</Link>
-              </li>
-              <li>
-                <Link to="/wishlist" className="hover:text-zinc-100 transition-colors">My Saved Wishlist</Link>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/CHAL7777/chala-product-store"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-brand transition-colors flex items-center gap-1.5"
-                >
-                  <FaGithub size={12} />
-                  <span>GitHub Repository</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Newsletter Signup */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-zinc-100 uppercase tracking-widest">Newsletter</h4>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Subscribe to get special discounts and early access to limited sneaker drops.
-            </p>
-            <form onSubmit={(e) => e.preventDefault()} className="flex gap-2 pt-1">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand"
-              />
-              <button type="submit" className="btn-primary py-2 px-3 text-xs font-bold shrink-0">
-                Join
-              </button>
-            </form>
+const Footer = () => (
+  <footer className="relative overflow-hidden bg-ink text-white">
+    <div className="section-container pt-20 md:pt-28">
+      <div className="grid gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <Logo tone="light" />
+          <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/55">
+            Premium sneakers, curated for the way you move. Free express delivery over $100, 30-day returns and
+            authenticity on every pair.
+          </p>
+          <div className="mt-8 max-w-md">
+            <p className="eyebrow mb-3 text-white/45">Get early drop access</p>
+            <NewsletterForm tone="light" id="footer-newsletter" />
           </div>
         </div>
 
-        {/* Copyright */}
-        <div className="pt-8 text-center text-xs text-zinc-500 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>
-            &copy; {new Date().getFullYear()} SoleFlow. Developed by{' '}
-            <a
-              href="https://github.com/CHAL7777"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-zinc-300 font-semibold hover:text-brand transition-colors"
-            >
-              CHAL7777
-            </a>
-            . All rights reserved.
-          </p>
-          <div className="flex gap-4 text-xs">
-            <a
-              href="https://github.com/CHAL7777/chala-product-store"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-brand transition-colors flex items-center gap-1"
-            >
-              <FaGithub size={13} />
-              <span>Source Code</span>
-            </a>
-            <span className="hover:text-zinc-400 cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-zinc-400 cursor-pointer">Terms of Service</span>
-          </div>
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
+          {COLUMNS.map((col) => (
+            <div key={col.title}>
+              <p className="eyebrow mb-5 text-white/40">{col.title}</p>
+              <ul className="space-y-3">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    {l.href ? (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="link-underline text-sm text-white/75 hover:text-white">
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link to={l.to} className="link-underline text-sm text-white/75 hover:text-white">
+                        {l.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
-    </footer>
-  );
-};
+
+      <div className="mt-16 flex flex-col-reverse items-start justify-between gap-6 border-t border-white/10 pt-8 md:flex-row md:items-center">
+        <p className="text-xs leading-relaxed text-white/40">
+          &copy; {new Date().getFullYear()} SoleFlow. Developed by{' '}
+          <a href="https://github.com/CHAL7777" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white">
+            CHAL7777
+          </a>
+          .
+          <br className="sm:hidden" /> <span className="hidden sm:inline">·</span> 3D model “Materials Variants Shoe” © Shopify,{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 hover:text-white">
+            CC BY 4.0
+          </a>{' '}
+          · Lifestyle photography via Unsplash · Product imagery © Nike, Inc.
+        </p>
+        <div className="flex items-center gap-2">
+          {SOCIALS.map(({ label, href, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-white hover:bg-white hover:text-ink"
+            >
+              <Icon size={15} />
+            </a>
+          ))}
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-ember text-white transition-transform hover:-translate-y-0.5"
+            aria-label="Back to top"
+          >
+            <ArrowUp size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Giant wordmark */}
+    <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden">
+      <p className="font-display translate-y-[18%] text-center text-[25vw] leading-[0.8] text-white/[0.05]">SoleFlow</p>
+    </div>
+  </footer>
+);
 
 export default Footer;

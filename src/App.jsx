@@ -1,92 +1,42 @@
-import React from 'react'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import { UpdateFollower } from 'react-mouse-follower'
-import RootLayout from './layouts/RootLayout'
-import HomePage from './pages/Home'
-import ProductsPage from './pages/ProductsPage'
-import ProductDetailPage from './pages/ProductDetailPage'
-import CartPage from './pages/CartPage'
-import WishlistPage from './pages/WishlistPage'
-import ContactPage from './pages/ContactPage'
-import ProfilePage from './pages/ProfilePage'
-import NotFoundPage from './pages/NotFoundPage'
+import { lazy } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import RootLayout from './layouts/RootLayout';
+import HomePage from './pages/Home';
+import NotFoundPage from './pages/NotFoundPage';
+
+// Route-level code splitting: the home page ships in the main bundle,
+// everything else loads on demand.
+const ProductsPage = lazy(() => import('./pages/ProductsPage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
-    errorElement: <NotFoundPage />,
+    errorElement: <NotFoundPage standalone />,
     children: [
-      {
-        path: '/',
-        element: <HomePage />,
-      },
-      {
-        path: '/products',
-        element: <ProductsPage defaultCategory="all" />,
-      },
-      {
-        path: '/mens',
-        element: <ProductsPage defaultCategory="men" />,
-      },
-      {
-        path: '/womens',
-        element: <ProductsPage defaultCategory="women" />,
-      },
-      {
-        path: '/kids',
-        element: <ProductsPage defaultCategory="kid" />,
-      },
-      {
-        path: '/products/:productId',
-        element: <ProductDetailPage />,
-      },
-      {
-        path: '/cart',
-        element: <CartPage />,
-      },
-      {
-        path: '/wishlist',
-        element: <WishlistPage />,
-      },
-      {
-        path: '/contact',
-        element: <ContactPage />,
-      },
-      {
-        path: '/profile',
-        element: <ProfilePage />,
-      },
-      {
-        path: '*',
-        element: <NotFoundPage />,
-      },
-    ]
-  }
-])
+      { path: '/', element: <HomePage /> },
+      { path: '/products', element: <ProductsPage defaultCategory="all" /> },
+      { path: '/mens', element: <ProductsPage defaultCategory="men" /> },
+      { path: '/womens', element: <ProductsPage defaultCategory="women" /> },
+      { path: '/kids', element: <ProductsPage defaultCategory="kid" /> },
+      { path: '/products/:productId', element: <ProductDetailPage /> },
+      { path: '/cart', element: <CartPage /> },
+      { path: '/checkout', element: <CheckoutPage /> },
+      { path: '/order/:orderId', element: <OrderConfirmationPage /> },
+      { path: '/wishlist', element: <WishlistPage /> },
+      { path: '/contact', element: <ContactPage /> },
+      { path: '/profile', element: <ProfilePage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
 
-const App = () => {
-  return (
-    <main className='overflow-x-hidden min-h-screen w-full font-sans relative bg-zinc-950 text-zinc-100'>
-      {/* Background Gradient */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          background: "radial-gradient(125% 125% at 50% 10%, #09090b 40%, #042f2e 100%)",
-        }}
-      />
-      <div className='relative z-10'>
-        <UpdateFollower
-          mouseOptions={{
-            backgroundColor: "white",
-            zIndex: 10,
-            followSpeed: 1.5,
-          }}
-        >
-          <RouterProvider router={router} />
-        </UpdateFollower>
-      </div>
-    </main>
-  )
-}
+const App = () => <RouterProvider router={router} />;
 
-export default App
+export default App;

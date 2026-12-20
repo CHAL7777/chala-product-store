@@ -1,12 +1,13 @@
 {
-    "routes": [
-        {"src": "/products", "dest":"/"},
-        {"src": "/products/(.*)", "dest":"/"},
-        {"src": "/mens", "dest":"/"},
-        {"src": "/womens", "dest":"/"},
-        {"src": "/kids", "dest":"/"},
-        {"src": "/cart", "dest":"/"},
-        {"src": "/wishlist", "dest":"/"},
-        {"src": "/contact", "dest":"/"}
-    ]
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "headers": [
+    {
+      "source": "/models/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
 }

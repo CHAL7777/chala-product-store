@@ -1,99 +1,90 @@
 import { useState } from 'react';
-import { CheckCircle2, Shield, Sparkles, Truck, RotateCcw } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Plus } from 'lucide-react';
+import Stars from './ui/Stars';
+import { formatPrice, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE, EXPRESS_SHIPPING_FEE } from '../lib/pricing';
+import { EASE_OUT_EXPO } from '../lib/motion';
 
+const Item = ({ id, title, open, onToggle, children }) => (
+  <div className="border-b border-ink/10">
+    <h3>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={`acc-${id}`}
+        className="flex w-full items-center justify-between py-5 text-left text-base font-semibold text-ink"
+      >
+        {title}
+        <Plus size={18} className={`transition-transform duration-500 ease-out-expo ${open ? 'rotate-45' : ''}`} />
+      </button>
+    </h3>
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          id={`acc-${id}`}
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+          className="overflow-hidden"
+        >
+          <div className="pb-6 text-sm leading-relaxed text-ink/65">{children}</div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  </div>
+);
+
+/** Product details accordion: description & specs, delivery & returns, reviews summary. */
 const Description = ({ product }) => {
-  const [activeTab, setActiveTab] = useState('description');
+  const [open, setOpen] = useState('details');
+  const toggle = (id) => setOpen((o) => (o === id ? null : id));
 
   return (
-    <div className="relative overflow-hidden bg-zinc-900/55 border border-white/10 rounded-3xl p-5 sm:p-6 lg:p-8 space-y-6 shadow-2xl shadow-black/15">
-      <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full bg-brand/10 blur-3xl pointer-events-none" />
-      {/* Tabs Header */}
-      <div className="relative flex border-b border-white/10 gap-2 sm:gap-6" role="tablist" aria-label="Product information">
-        <button
-          onClick={() => setActiveTab('description')}
-          role="tab"
-          aria-selected={activeTab === 'description'}
-          className={`pb-3 text-sm font-bold transition-all relative ${
-            activeTab === 'description'
-              ? 'text-brand after:absolute after:-bottom-px after:left-0 after:right-0 after:h-0.5 after:bg-brand'
-              : 'text-zinc-400 hover:text-zinc-200'
-          }`}
-        >
-          <span className="px-2">Description & specs</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('shipping')}
-          role="tab"
-          aria-selected={activeTab === 'shipping'}
-          className={`pb-3 text-sm font-bold transition-all relative ${
-            activeTab === 'shipping'
-              ? 'text-brand after:absolute after:-bottom-px after:left-0 after:right-0 after:h-0.5 after:bg-brand'
-              : 'text-zinc-400 hover:text-zinc-200'
-          }`}
-        >
-          <span className="px-2">Delivery & returns</span>
-        </button>
-      </div>
-
-      {/* Tab Content */}
-      {activeTab === 'description' ? (
-        <div className="relative space-y-6 text-sm text-zinc-300 leading-relaxed" role="tabpanel">
-          <p>
-            {product?.description ||
-              "Designed for all-day comfort and engineered to withstand the demands of athletic performance. Featuring responsive cushioning and breathable mesh overlays."}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-white/10">
-            <div className="rounded-2xl bg-white/[0.035] border border-white/5 p-4 flex items-start gap-3">
-              <Sparkles size={18} className="text-brand shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <h4 className="font-semibold text-zinc-100 mb-1">Responsive cushioning</h4>
-                <p className="text-xs text-zinc-400">Lightweight comfort that keeps every stride feeling fresh.</p>
-              </div>
-            </div>
-            <div className="rounded-2xl bg-white/[0.035] border border-white/5 p-4 flex items-start gap-3">
-              <Shield size={18} className="text-brand shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <h4 className="font-semibold text-zinc-100 mb-1">Built to go further</h4>
-                <p className="text-xs text-zinc-400">Durable traction gives you confident grip across every surface.</p>
-              </div>
-            </div>
+    <div className="border-t border-ink/10">
+      <Item id="details" title="Details & specs" open={open === 'details'} onToggle={() => toggle('details')}>
+        <p>{product?.description}</p>
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
+          <div>
+            <dt className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">Colourway</dt>
+            <dd className="mt-0.5 font-medium text-ink">{product?.colorway}</dd>
+          </div>
+          <div>
+            <dt className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">Style</dt>
+            <dd className="mt-0.5 font-medium text-ink">SF-{String(product?.id).padStart(4, '0')}</dd>
+          </div>
+          <div className="col-span-2">
+            <dt className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">Best for</dt>
+            <dd className="mt-1 flex flex-wrap gap-1.5">
+              {(product?.tags || []).map((t) => (
+                <span key={t} className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-medium capitalize text-ink">
+                  {t}
+                </span>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </Item>
+      <Item id="delivery" title="Free delivery & returns" open={open === 'delivery'} onToggle={() => toggle('delivery')}>
+        <ul className="space-y-2">
+          <li>
+            Standard delivery (3–5 business days): free on orders over {formatPrice(FREE_SHIPPING_THRESHOLD)}, otherwise{' '}
+            {formatPrice(STANDARD_SHIPPING_FEE)}.
+          </li>
+          <li>Express delivery (1–2 business days): {formatPrice(EXPRESS_SHIPPING_FEE)}.</li>
+          <li>Free 30-day returns and exchanges on unworn items in original packaging.</li>
+        </ul>
+      </Item>
+      <Item id="reviews" title={`Reviews (${product?.reviewCount ?? 0})`} open={open === 'reviews'} onToggle={() => toggle('reviews')}>
+        <div className="flex items-center gap-3">
+          <span className="font-display text-5xl text-ink">{product?.rating}</span>
+          <div>
+            <Stars rating={product?.rating} />
+            <p className="mt-1 text-xs text-ink/55">Based on {product?.reviewCount} customer ratings</p>
           </div>
         </div>
-      ) : (
-        <div className="relative space-y-5 text-sm text-zinc-300 leading-relaxed" role="tabpanel">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex items-center gap-3 rounded-2xl bg-white/[0.035] border border-white/5 p-4">
-              <Truck size={20} className="text-brand" aria-hidden="true" />
-              <div>
-                <h4 className="font-bold text-zinc-100 text-sm">Fast delivery</h4>
-                <p className="text-xs text-zinc-500 mt-0.5">Free over $100</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 rounded-2xl bg-white/[0.035] border border-white/5 p-4">
-              <RotateCcw size={20} className="text-brand" aria-hidden="true" />
-              <div>
-                <h4 className="font-bold text-zinc-100 text-sm">Easy returns</h4>
-                <p className="text-xs text-zinc-500 mt-0.5">30 days, no stress</p>
-              </div>
-            </div>
-          </div>
-          <h4 className="font-bold text-zinc-100">Standard shipping & easy returns</h4>
-          <ul className="space-y-3 text-xs text-zinc-400">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="text-brand shrink-0" aria-hidden="true" />
-              <span>Standard delivery: 2-4 business days ($4.99 or free over $100)</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="text-brand shrink-0" aria-hidden="true" />
-              <span>Express delivery: 1-2 business days ($12.99)</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="text-brand shrink-0" aria-hidden="true" />
-              <span>30-day return policy for unused items in original packaging</span>
-            </li>
-          </ul>
-        </div>
-      )}
+      </Item>
     </div>
   );
 };

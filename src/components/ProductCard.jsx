@@ -1,139 +1,184 @@
-import React, { useContext } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Star, ShoppingBag } from 'lucide-react';
-import { ShopContext } from '../context/ShopContext';
+import { motion } from 'framer-motion';
+import { Heart, Plus, Star, X } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
+import { useUI } from '../context/UIContext';
+import ProductImage from './ui/ProductImage';
+import Price from './ui/Price';
+import Swatches from './ui/Swatches';
 import { Badge } from './ui/Skeleton';
+import { categoryShoesLabel } from '../lib/labels';
+import { getDiscountPercent } from '../lib/pricing';
+import { isBestseller } from '../data/collections';
+import { useCanHover } from '../hooks/useMediaQuery';
+import { EASE_OUT_EXPO } from '../lib/motion';
 
-import TransparentImage from './ui/TransparentImage';
+const HeartButton = ({ active, onClick, label }) => (
+  <motion.button
+    type="button"
+    onClick={onClick}
+    whileTap={{ scale: 0.85 }}
+    className={`absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-colors duration-300 ${
+      active ? 'bg-ink text-ember' : 'bg-white/80 text-ink hover:bg-white'
+    }`}
+    aria-label={label}
+    aria-pressed={active}
+  >
+    <motion.span
+      key={active ? 'on' : 'off'}
+      initial={{ scale: 0.6 }}
+      animate={{ scale: [0.6, 1.25, 1] }}
+      transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+      className="flex"
+    >
+      <Heart size={17} className={active ? 'fill-current' : ''} />
+    </motion.span>
+  </motion.button>
+);
 
-const ProductCard = ({ product }) => {
-  const { addToCart } = useContext(ShopContext);
+const ProductCard = ({ product, priority = false, sizes }) => {
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToast } = useToast();
+  const { addToBag } = useUI();
+  const canHover = useCanHover();
+  const [sizePanel, setSizePanel] = useState(false);
+  const cardRef = useRef(null);
 
-  const id = product.id;
-  const name = product.name;
-  const category = product.category;
-  const image = product.images ? product.images[0] : product.image;
-  const price = product.price || product.new_price;
-  const originalPrice = product.originalPrice || product.old_price;
-  const rating = product.rating || 4.7;
-  const reviewCount = product.reviewCount || 45;
-
+  const { id, name, category, images = [], price, originalPrice, rating = 4.7, reviewCount = 0 } = product;
   const inWishlist = isInWishlist(id);
-  const discountPercent = originalPrice > price
-    ? Math.round(((originalPrice - price) / originalPrice) * 100)
-    : 0;
+  const discount = getDiscountPercent(price, originalPrice);
+  const secondImage = images[1];
 
-  const handleAddToCart = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    addToCart(id);
-    addToast(`Added ${name} to cart!`, 'success');
-  };
+  // Close the touch size panel when tapping elsewhere
+  useEffect(() => {
+    if (!sizePanel || canHover) return undefined;
+    const onDown = (e) => {
+      if (cardRef.current && !cardRef.current.contains(e.target)) setSizePanel(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [sizePanel, canHover]);
 
-  const handleToggleWishlist = (e) => {
+  const handleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
     toggleWishlist(id);
-    if (!inWishlist) {
-      addToast(`Added ${name} to wishlist`, 'info');
-    } else {
-      addToast(`Removed ${name} from wishlist`, 'info');
-    }
+    addToast(inWishlist ? `Removed ${name} from your wishlist` : `Saved ${name} to your wishlist`, 'info');
   };
 
+  const quickAdd = (size) => {
+    addToBag(product, { size });
+    setSizePanel(false);
+  };
+
+  const panelVisible = canHover ? undefined : sizePanel;
+
   return (
-    <div className="product-card group flex flex-col justify-between h-full">
-      <div>
-        {/* Image Container with Top-to-Bottom overlay reveal effect */}
-        <div className="card-image-wrap aspect-square w-full bg-zinc-900/60 rounded-xl overflow-hidden relative flex items-center justify-center p-3">
-          <Link to={`/products/${id}`} aria-label={`View ${name}`} className="w-full h-full flex items-center justify-center">
-            <TransparentImage
-              src={image}
-              alt={name}
-              loading="lazy"
-              className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-500"
+    <article ref={cardRef} className="group relative flex h-full flex-col">
+      <div className="tile aspect-[4/5] w-full">
+        <Link to={`/products/${id}`} aria-label={`${name} — view details`} className="absolute inset-0 block">
+          <ProductImage
+            src={images[0]}
+            alt={name}
+            priority={priority}
+            sizes={sizes}
+            className="absolute inset-0 h-full w-full object-cover duration-700 group-hover:scale-[1.045]"
+          />
+          {secondImage && canHover && (
+            <ProductImage
+              src={secondImage}
+              alt=""
+              aria-hidden="true"
+              sizes={sizes}
+              className="absolute inset-0 h-full w-full scale-[1.02] object-cover !opacity-0 duration-700 group-hover:scale-100 group-hover:!opacity-100"
             />
-          </Link>
+          )}
+        </Link>
 
-          {/* Badges Overlay */}
-          <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
-            {discountPercent > 0 && (
-              <Badge variant="sale">-{discountPercent}%</Badge>
-            )}
-            {product.featured && (
-              <Badge variant="brand">Featured</Badge>
-            )}
-          </div>
-
-          {/* Wishlist Button */}
-          <button
-            onClick={handleToggleWishlist}
-            className={`absolute top-3 right-3 z-20 p-2.5 rounded-full transition-all duration-300 backdrop-blur-md border ${
-              inWishlist
-                ? 'bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-500/20'
-                : 'bg-zinc-900/70 text-zinc-300 border-zinc-700/60 hover:bg-zinc-800 hover:text-white'
-            }`}
-            aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-          >
-            <Heart size={16} className={inWishlist ? 'fill-current' : ''} />
-          </button>
+        {/* Badges */}
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-1.5">
+          {product.isNew && <Badge variant="dark">New</Badge>}
+          {product.limited && <Badge variant="brand">Limited</Badge>}
+          {!product.isNew && !product.limited && isBestseller(product) && <Badge variant="neutral">Best seller</Badge>}
+          {discount > 0 && <Badge variant="sale">−{discount}%</Badge>}
         </div>
 
-        {/* Info Content */}
-        <div className="p-4 flex flex-col gap-2">
-          {/* Category & Rating */}
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="uppercase tracking-wider font-semibold text-brand">
-              {category}'s Footwear
-            </span>
-            <div className="flex items-center gap-1 text-amber-400">
-              <Star size={13} className="fill-current" />
-              <span className="font-medium text-zinc-300">{rating}</span>
-              <span className="text-zinc-500">({reviewCount})</span>
+        <HeartButton
+          active={inWishlist}
+          onClick={handleWishlist}
+          label={inWishlist ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
+        />
+
+        {/* Quick add — hover on desktop, tap on touch */}
+        {product.sizes?.length > 0 && product.inStock !== false && (
+          <>
+            {!canHover && (
+              <button
+                type="button"
+                onClick={() => setSizePanel((s) => !s)}
+                className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white shadow-lift"
+                aria-label={sizePanel ? 'Close quick add' : `Quick add ${name}`}
+                aria-expanded={sizePanel}
+              >
+                {sizePanel ? <X size={17} /> : <Plus size={18} />}
+              </button>
+            )}
+            <div
+              className={`absolute inset-x-2 bottom-2 z-10 rounded-[1rem] bg-white/90 p-3 backdrop-blur-xl transition-all duration-500 ease-out-expo ${
+                panelVisible === undefined
+                  ? 'pointer-events-none translate-y-[calc(100%+0.5rem)] opacity-0 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100'
+                  : panelVisible
+                    ? 'translate-y-0 opacity-100'
+                    : 'pointer-events-none translate-y-[calc(100%+0.5rem)] opacity-0'
+              } ${!canHover ? 'bottom-[3.75rem]' : ''}`}
+            >
+              <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ink/50">
+                <span className="hidden sm:inline">Quick add · </span>Select size
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {product.sizes.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => quickAdd(s)}
+                    tabIndex={panelVisible === false ? -1 : 0}
+                    className="rounded-full border border-ink/10 bg-white px-2.5 py-1.5 text-[0.72rem] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                    aria-label={`Add ${name} in ${s} to bag`}
+                  >
+                    {s.replace('UK ', '')}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          </>
+        )}
+      </div>
 
-          {/* Title */}
-          <Link to={`/products/${id}`} className="group-hover:text-brand transition-colors">
-            <h3 className="font-semibold text-zinc-100 line-clamp-1 text-base leading-snug">
-              {name}
-            </h3>
+      {/* Info */}
+      <div className="flex flex-1 flex-col px-1 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">{categoryShoesLabel(category)}</span>
+          <Swatches colors={product.swatches} label={product.colorway} />
+        </div>
+        <h3 className="mt-1.5 text-[0.98rem] font-semibold leading-snug text-ink">
+          <Link to={`/products/${id}`} className="line-clamp-1 transition-colors hover:text-ember-600">
+            {name}
           </Link>
-
-          {/* Description snippet */}
-          {product.description && (
-            <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-              {product.description}
-            </p>
-          )}
+        </h3>
+        {/* Additional details revealed on hover */}
+        <div className="relative h-5 overflow-hidden text-xs text-ink/50">
+          <p className="transition-transform duration-500 ease-out-expo group-hover:-translate-y-full">{product.colorway}</p>
+          <p className="absolute inset-0 flex translate-y-full items-center gap-1 transition-transform duration-500 ease-out-expo group-hover:translate-y-0">
+            <Star size={11} className="fill-ink text-ink" />
+            <span className="font-semibold text-ink">{rating}</span>
+            <span>({reviewCount} reviews)</span>
+          </p>
         </div>
+        <Price price={price} originalPrice={originalPrice} size="md" className="mt-2" />
       </div>
-
-      {/* Footer / Price & Add to Cart Action */}
-      <div className="p-4 pt-0 mt-auto flex items-center justify-between border-t border-zinc-800/60 pt-3">
-        <div className="flex items-baseline gap-2">
-          <span className="text-lg font-bold text-zinc-100">${price.toFixed(2)}</span>
-          {originalPrice > price && (
-            <span className="text-xs text-zinc-500 line-through">
-              ${originalPrice.toFixed(2)}
-            </span>
-          )}
-        </div>
-
-        <button
-          onClick={handleAddToCart}
-          className="btn-primary py-2 px-3 text-xs rounded-lg flex items-center gap-1.5 shadow-md shadow-brand/10 hover:shadow-brand/20 active:scale-95"
-          aria-label={`Add ${name} to cart`}
-        >
-          <ShoppingBag size={14} />
-          <span>Add</span>
-        </button>
-      </div>
-    </div>
+    </article>
   );
 };
 

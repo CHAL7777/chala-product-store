@@ -1,33 +1,31 @@
-import React from 'react';
-import { ArrowUpDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
-const SortDropdown = ({ value, onChange }) => {
-  const options = [
-    { label: 'Featured', value: 'featured' },
-    { label: 'Price: Low to High', value: 'price-low' },
-    { label: 'Price: High to Low', value: 'price-high' },
-    { label: 'Highest Rated', value: 'rating' },
-    { label: 'Name: A-Z', value: 'name' },
-  ];
+export const SORT_OPTIONS = [
+  { label: 'Featured', value: 'featured' },
+  { label: 'Newest', value: 'newest' },
+  { label: 'Price: low to high', value: 'price-low' },
+  { label: 'Price: high to low', value: 'price-high' },
+  { label: 'Top rated', value: 'rating' },
+  { label: 'Name: A–Z', value: 'name' },
+];
 
-  return (
-    <div className="relative inline-flex items-center gap-2">
-      <ArrowUpDown size={16} className="text-zinc-400" />
-      <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider hidden sm:inline">Sort:</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-200 py-2 px-3 rounded-lg focus:outline-none focus:border-brand cursor-pointer hover:border-zinc-700 transition-colors"
-        aria-label="Sort products by"
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-};
+const SortDropdown = ({ value, onChange }) => (
+  <label className="relative inline-flex items-center">
+    <span className="sr-only">Sort products by</span>
+    <span className="pointer-events-none absolute left-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">Sort</span>
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="cursor-pointer appearance-none rounded-full border border-ink/10 bg-white py-3 pl-14 pr-10 text-sm font-semibold text-ink outline-none transition-colors hover:border-ink/30 focus:border-ink"
+    >
+      {SORT_OPTIONS.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+    <ChevronDown size={15} className="pointer-events-none absolute right-4 text-ink/50" aria-hidden="true" />
+  </label>
+);
 
 export default SortDropdown;

@@ -1,59 +1,79 @@
-import React, { createContext, useState, useContext, useCallback } from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { createContext, useState, useContext, useCallback, useRef, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, AlertCircle, Info, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
+const ICONS = {
+  success: { Icon: Check, cls: 'bg-ember text-white' },
+  error: { Icon: AlertCircle, cls: 'bg-white text-ember-600' },
+  info: { Icon: Info, cls: 'bg-white/15 text-white' },
+};
+
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
-
-  const addToast = useCallback((message, type = 'success') => {
-    const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev.slice(-2), { id, message, type }]); // Keep at most 3 toasts
-
-    setTimeout(() => {
-      removeToast(id);
-    }, 3500);
-  }, []);
+  const timers = useRef(new Map());
 
   const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
+    clearTimeout(timers.current.get(id));
+    timers.current.delete(id);
+  }, []);
+
+  const addToast = useCallback(
+    (message, type = 'success') => {
+      const id = Date.now() + Math.random();
+      setToasts((prev) => [...prev.slice(-2), { id, message, type }]); // keep at most 3
+      timers.current.set(
+        id,
+        setTimeout(() => removeToast(id), 3500)
+      );
+    },
+    [removeToast]
+  );
+
+  useEffect(() => {
+    const map = timers.current;
+    return () => map.forEach((t) => clearTimeout(t));
   }, []);
 
   return (
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
-      {/* Toast container */}
       <div
-        className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-5 z-[90] flex flex-col items-center gap-2 px-4"
         aria-live="polite"
-        aria-atomic="true"
+        aria-atomic="false"
       >
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 animate-slide-up ${
-              toast.type === 'success'
-                ? 'bg-zinc-900/95 border-emerald-500/40 text-emerald-300'
-                : toast.type === 'error'
-                ? 'bg-zinc-900/95 border-red-500/40 text-red-300'
-                : 'bg-zinc-900/95 border-brand/40 text-brand-light'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              {toast.type === 'success' && <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />}
-              {toast.type === 'error' && <AlertCircle size={18} className="text-red-400 shrink-0" />}
-              {toast.type === 'info' && <Info size={18} className="text-brand shrink-0" />}
-              <p className="text-sm font-medium text-zinc-100">{toast.message}</p>
-            </div>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="text-zinc-400 hover:text-zinc-100 transition-colors p-1"
-              aria-label="Close notification"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
+        <AnimatePresence initial={false}>
+          {toasts.map((toast) => {
+            const { Icon, cls } = ICONS[toast.type] || ICONS.info;
+            return (
+              <motion.div
+                layout
+                key={toast.id}
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.96, transition: { duration: 0.2 } }}
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-3 text-white shadow-lift"
+                role={toast.type === 'error' ? 'alert' : 'status'}
+              >
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${cls}`}>
+                  <Icon size={15} strokeWidth={2.5} />
+                </span>
+                <p className="flex-1 text-sm font-medium leading-snug">{toast.message}</p>
+                <button
+                  onClick={() => removeToast(toast.id)}
+                  className="rounded-full p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+                  aria-label="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

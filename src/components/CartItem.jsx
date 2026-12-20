@@ -1,82 +1,127 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Minus, Trash2 } from 'lucide-react';
-import { ShopContext } from '../context/ShopContext';
+import { motion } from 'framer-motion';
+import { AlertCircle, ChevronDown, Heart, Minus, Plus, Trash2 } from 'lucide-react';
+import { ShopContext, makeLineKey } from '../context/ShopContext';
+import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
+import ProductImage from './ui/ProductImage';
+import { formatPrice } from '../lib/pricing';
+import { categoryShoesLabel } from '../lib/labels';
+import { EASE_OUT_EXPO } from '../lib/motion';
 
-import TransparentImage from './ui/TransparentImage';
-
-const CartItem = ({ product, quantity }) => {
-  const { addToCart, removeFromCart, removeFromCartCompletely } = useContext(ShopContext);
+/**
+ * A single bag line. Accepts a `line` from ShopContext.cartLines
+ * (or the legacy `product` + `quantity` props).
+ */
+const CartItem = ({ line, product: legacyProduct, quantity: legacyQty }) => {
+  const { updateQuantity, removeFromCartCompletely, changeLineSize } = useContext(ShopContext);
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToast } = useToast();
 
-  const handleRemoveCompletely = () => {
-    removeFromCartCompletely(product.id);
-    addToast(`Removed ${product.name} from cart`, 'info');
+  const product = line?.product || legacyProduct;
+  const quantity = line?.quantity ?? legacyQty;
+  const size = line?.size ?? null;
+  const key = line?.key ?? makeLineKey(product.id, null);
+  const needsSize = product.sizes?.length > 0 && !size;
+
+  const remove = () => {
+    removeFromCartCompletely(key);
+    addToast(`Removed ${product.name} from your bag`, 'info');
   };
 
-  const image = product.images ? product.images[0] : product.image;
-  const price = product.price || product.new_price;
-  const itemTotal = price * quantity;
+  const moveToWishlist = () => {
+    if (!isInWishlist(product.id)) toggleWishlist(product.id);
+    removeFromCartCompletely(key);
+    addToast(`Moved ${product.name} to your wishlist`, 'info');
+  };
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-zinc-900/60 border border-zinc-800 rounded-xl gap-4 transition-all hover:border-zinc-700">
-      {/* Product Image & Details */}
-      <div className="flex items-center gap-4 w-full sm:w-auto">
-        <Link to={`/products/${product.id}`} className="shrink-0 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 w-20 h-20 p-1 flex items-center justify-center">
-          <TransparentImage src={image} alt={product.name} className="w-full h-full object-contain" />
-        </Link>
-        <div className="space-y-1 flex-1">
-          <Link to={`/products/${product.id}`} className="font-semibold text-zinc-100 text-base hover:text-brand transition-colors line-clamp-1">
-            {product.name}
-          </Link>
-          <p className="text-xs text-zinc-400 capitalize">Category: {product.category}'s</p>
-          <p className="text-xs text-brand font-bold sm:hidden">${price.toFixed(2)} each</p>
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -30, transition: { duration: 0.25 } }}
+      transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+      className="flex gap-4 border-b border-ink/10 py-6 sm:gap-6"
+    >
+      <Link to={`/products/${product.id}`} className="tile aspect-[4/5] w-28 shrink-0 sm:w-36">
+        <ProductImage src={product.images[0]} alt={product.name} sizes="144px" className="h-full w-full object-cover" />
+      </Link>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <Link to={`/products/${product.id}`} className="font-semibold leading-snug text-ink hover:text-ember-600 sm:text-lg">
+              {product.name}
+            </Link>
+            <p className="mt-0.5 text-sm text-ink/50">{categoryShoesLabel(product.category)}</p>
+            <p className="text-sm text-ink/50">{product.colorway}</p>
+          </div>
+          <p className="shrink-0 font-mono text-base font-medium text-ink">{formatPrice(product.price * quantity)}</p>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          {product.sizes?.length > 0 && (
+            <label className="relative inline-flex items-center">
+              <span className="sr-only">Size for {product.name}</span>
+              <select
+                value={size || ''}
+                onChange={(e) => changeLineSize(key, e.target.value)}
+                className={`cursor-pointer appearance-none rounded-full border bg-white py-2 pl-4 pr-9 text-sm font-semibold outline-none ${
+                  needsSize ? 'border-ember text-ember-600' : 'border-ink/10 text-ink hover:border-ink/30'
+                }`}
+              >
+                {!size && <option value="">Select size</option>}
+                {product.sizes.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={14} className="pointer-events-none absolute right-3 text-ink/50" />
+            </label>
+          )}
+
+          <div className="flex items-center rounded-full border border-ink/10 bg-white">
+            <button
+              type="button"
+              onClick={() => updateQuantity(key, quantity - 1)}
+              className="p-2.5 text-ink/60 hover:text-ink"
+              aria-label={`Decrease quantity of ${product.name}`}
+            >
+              <Minus size={14} />
+            </button>
+            <span className="w-6 text-center font-mono text-sm" aria-live="polite">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => updateQuantity(key, quantity + 1)}
+              className="p-2.5 text-ink/60 hover:text-ink"
+              aria-label={`Increase quantity of ${product.name}`}
+            >
+              <Plus size={14} />
+            </button>
+          </div>
+        </div>
+
+        {needsSize && (
+          <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-ember-600">
+            <AlertCircle size={13} /> Choose a size before checking out.
+          </p>
+        )}
+
+        <div className="mt-auto flex items-center gap-4 pt-4 text-sm">
+          <button type="button" onClick={moveToWishlist} className="link-underline text-ink/60 hover:text-ink">
+            <Heart size={14} /> Move to wishlist
+          </button>
+          <button type="button" onClick={remove} className="link-underline text-ink/60 hover:text-ember-600">
+            <Trash2 size={14} /> Remove
+          </button>
         </div>
       </div>
-
-      {/* Price, Quantity Controls, and Subtotal */}
-      <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800">
-        <div className="hidden sm:block text-right">
-          <p className="text-xs text-zinc-400">Unit Price</p>
-          <p className="text-sm font-semibold text-zinc-200">${price.toFixed(2)}</p>
-        </div>
-
-        {/* Quantity control */}
-        <div className="flex items-center border border-zinc-800 bg-zinc-950 rounded-lg px-3 py-1.5">
-          <button
-            onClick={() => removeFromCart(product.id)}
-            className="text-zinc-400 hover:text-zinc-100 p-0.5"
-            aria-label="Decrease quantity"
-          >
-            <Minus size={14} />
-          </button>
-          <span className="w-8 text-center text-sm font-bold text-zinc-100">{quantity}</span>
-          <button
-            onClick={() => addToCart(product.id)}
-            className="text-zinc-400 hover:text-zinc-100 p-0.5"
-            aria-label="Increase quantity"
-          >
-            <Plus size={14} />
-          </button>
-        </div>
-
-        {/* Item Total */}
-        <div className="text-right">
-          <p className="text-xs text-zinc-400">Total</p>
-          <p className="text-base font-bold text-zinc-100">${itemTotal.toFixed(2)}</p>
-        </div>
-
-        {/* Remove Button */}
-        <button
-          onClick={handleRemoveCompletely}
-          className="text-zinc-500 hover:text-rose-400 p-2 rounded-lg hover:bg-zinc-800 transition-colors"
-          aria-label={`Remove ${product.name} completely`}
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
-    </div>
+    </motion.li>
   );
 };
 

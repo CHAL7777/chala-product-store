@@ -1,151 +1,237 @@
-import React, { useContext, useState } from 'react'
-import Logo from '../assets/logo2.png'
-import { Link, useLocation } from 'react-router-dom'
-import { ShoppingBag, Heart } from 'lucide-react'
-import { FaRegUser } from "react-icons/fa"
-import { HiMenuAlt1, HiMenuAlt3 } from "react-icons/hi"
-import MobileMenu from './MobileMenu'
-import { ShopContext } from '../context/ShopContext'
-import { useWishlist } from '../context/WishlistContext'
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react';
+import Logo from './ui/Logo';
+import MobileMenu from './MobileMenu';
+import MegaMenu from './MegaMenu';
+import { ShopContext } from '../context/ShopContext';
+import { useWishlist } from '../context/WishlistContext';
+import { useUI } from '../context/UIContext';
+import { EASE_OUT_EXPO } from '../lib/motion';
 
 export const NavbarMenu = [
-  { id: 1, title: "Home",     link: "/" },
-  { id: 2, title: "Catalog",  link: "/products" },
-  { id: 3, title: "Men",      link: "/mens" },
-  { id: 4, title: "Women",    link: "/womens" },
-  { id: 5, title: "Kids",     link: "/kids" },
-  { id: 6, title: "Contact",  link: "/contact" },
-]
+  { id: 1, title: 'Home', link: '/', mobileOnly: true },
+  { id: 2, title: 'Shop', link: '/products', mega: true },
+  { id: 3, title: 'Men', link: '/mens' },
+  { id: 4, title: 'Women', link: '/womens' },
+  { id: 5, title: 'Kids', link: '/kids' },
+  { id: 6, title: 'Limited', link: '/products?collection=limited' },
+  { id: 7, title: 'Contact', link: '/contact' },
+];
+
+const Badge = ({ count, tone }) => (
+  <AnimatePresence>
+    {count > 0 && (
+      <motion.span
+        key={count}
+        initial={{ scale: 0.4, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.4, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 600, damping: 18 }}
+        className={`absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold ${
+          tone === 'light' ? 'bg-white text-ink' : 'bg-ember text-white'
+        }`}
+      >
+        {count > 99 ? '99+' : count}
+      </motion.span>
+    )}
+  </AnimatePresence>
+);
 
 const Navbar = () => {
-  const [showMenu, setShowMenu] = useState(false)
-  const { getTotalCartItems } = useContext(ShopContext)
-  const { wishlistCount } = useWishlist()
-  const location = useLocation()
-  const isHome = location.pathname === '/'
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  const { getTotalCartItems } = useContext(ShopContext);
+  const { wishlistCount } = useWishlist();
+  const { openCart, openSearch } = useUI();
 
-  const toggleMenu = () => {
-    setShowMenu(!showMenu)
-  }
+  const [showMenu, setShowMenu] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const megaTimer = useRef(null);
 
-  const cartCount = getTotalCartItems()
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    // Over the home hero the nav stays transparent until most of it is scrolled.
+    const threshold = isHome ? window.innerHeight * 0.85 : 8;
+    setScrolled(y > threshold);
+    if (!megaOpen && !showMenu) setHidden(y > prev && y > 240);
+    else setHidden(false);
+  });
+
+  useEffect(() => {
+    setScrolled(isHome ? window.scrollY > window.innerHeight * 0.85 : window.scrollY > 8);
+  }, [isHome]);
+
+  // Close menus on navigation
+  useEffect(() => {
+    setShowMenu(false);
+    setMegaOpen(false);
+    setHidden(false);
+  }, [location.pathname, location.search]);
+
+  const transparent = isHome && !scrolled && !megaOpen && !showMenu;
+  const tone = transparent ? 'light' : 'dark';
+  const cartCount = getTotalCartItems();
+
+  const openMega = () => {
+    clearTimeout(megaTimer.current);
+    megaTimer.current = setTimeout(() => setMegaOpen(true), 80);
+  };
+  const closeMega = () => {
+    clearTimeout(megaTimer.current);
+    megaTimer.current = setTimeout(() => setMegaOpen(false), 160);
+  };
+
+  const isActive = (link) => {
+    const [path, query] = link.split('?');
+    if (query) return location.pathname === path && location.search.includes(query);
+    if (path === '/products') return location.pathname === '/products' && !location.search.includes('collection=limited');
+    return location.pathname === path;
+  };
+
+  const iconBtn = `relative inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 ${
+    tone === 'light' ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5'
+  }`;
 
   return (
-    <nav
-      className={`text-white py-3 sm:py-4 z-50 transition-all duration-300 ${
-        isHome
-          ? 'absolute top-0 left-0 right-0'
-          : 'bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/80 sticky top-0'
-      }`}
-      role="navigation"
-      aria-label="Main navigation"
-    >
-      <div className={`section-container flex justify-between items-center ${isHome ? 'rounded-2xl border border-white/10 bg-zinc-950/45 px-4 py-2.5 backdrop-blur-xl shadow-2xl shadow-black/10 sm:px-5' : ''}`}>
-        {/* Logo & Brand */}
-        <Link to="/" aria-label="SoleFlow Home" className="flex items-center gap-2">
-          <img src={Logo} alt="SoleFlow logo" className='max-w-[90px] invert brightness-200' />
-          <span className="font-extrabold text-xl tracking-tight text-zinc-100 hidden sm:inline">
-            Sole<span className="text-brand">Flow</span>
-          </span>
-        </Link>
+    <>
+      <motion.header
+        initial={false}
+        animate={{ y: hidden ? '-100%' : '0%' }}
+        transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+        className="fixed inset-x-0 top-0 z-50"
+        onMouseLeave={closeMega}
+      >
+        <div
+          className={`relative transition-[background-color,border-color,backdrop-filter] duration-500 ${
+            transparent
+              ? 'border-b border-transparent bg-transparent'
+              : 'border-b border-ink/[0.06] bg-bone/85 backdrop-blur-xl backdrop-saturate-150'
+          }`}
+        >
+          <nav
+            className="section-container flex h-[var(--nav-h)] items-center justify-between gap-6"
+            aria-label="Main navigation"
+          >
+            <Link to="/" aria-label="SoleFlow home" className="shrink-0">
+              <Logo tone={tone} />
+            </Link>
 
-        {/* Desktop Menu Links */}
-        <div className='hidden lg:block'>
-          <ul className='flex items-center gap-1 relative z-40'>
-            {NavbarMenu.map((item) => (
-              <li key={item.id}>
-                <Link
-                  to={item.link}
-                  className={`inline-block text-xs font-semibold py-2 px-3 uppercase tracking-wider rounded-lg transition-all duration-200 ${
-                    (item.link === '/' ? location.pathname === '/' : location.pathname.startsWith(item.link))
-                      ? 'text-brand bg-brand/10 border border-brand/20'
-                      : 'text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800/60'
+            {/* Desktop links */}
+            <ul className="hidden items-center gap-1 lg:flex">
+              {NavbarMenu.filter((i) => !i.mobileOnly).map((item) => {
+                const active = isActive(item.link);
+                return (
+                  <li key={item.id} onMouseEnter={item.mega ? openMega : closeMega}>
+                    <NavLink
+                      to={item.link}
+                      onFocus={item.mega ? () => setMegaOpen(true) : undefined}
+                      aria-haspopup={item.mega ? 'true' : undefined}
+                      aria-expanded={item.mega ? megaOpen : undefined}
+                      className={`group relative inline-flex items-center px-3.5 py-2 text-[0.82rem] font-semibold uppercase tracking-[0.08em] transition-colors duration-300 ${
+                        tone === 'light' ? 'text-white/85 hover:text-white' : 'text-ink/75 hover:text-ink'
+                      } ${active ? (tone === 'light' ? '!text-white' : '!text-ink') : ''}`}
+                    >
+                      {item.title}
+                      <span
+                        className={`absolute inset-x-3.5 -bottom-0.5 h-[2px] origin-left rounded-full bg-ember transition-transform duration-500 ease-out-expo ${
+                          active || (item.mega && megaOpen) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                        }`}
+                      />
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Actions */}
+            <div className="flex items-center gap-0.5 sm:gap-1">
+              <button
+                type="button"
+                onClick={openSearch}
+                className={`hidden items-center gap-2 rounded-full py-2 pl-3.5 pr-2 text-sm transition-colors duration-300 xl:inline-flex ${
+                  tone === 'light'
+                    ? 'bg-white/10 text-white/80 hover:bg-white/15'
+                    : 'bg-ink/[0.05] text-ink/60 hover:bg-ink/[0.08]'
+                }`}
+                aria-label="Search products"
+              >
+                <Search size={16} />
+                <span className="pr-6">Search</span>
+                <kbd
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                    tone === 'light' ? 'bg-white/10 text-white/60' : 'bg-white text-ink/50'
                   }`}
                 >
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  ⌘K
+                </kbd>
+              </button>
+              <button type="button" onClick={openSearch} className={`${iconBtn} xl:hidden`} aria-label="Search products">
+                <Search size={19} />
+              </button>
+              <Link to="/wishlist" className={`${iconBtn} hidden sm:inline-flex`} aria-label={`Wishlist, ${wishlistCount} items`}>
+                <Heart size={19} />
+                <Badge count={wishlistCount} tone={tone} />
+              </Link>
+              <Link to="/profile" className={`${iconBtn} hidden sm:inline-flex`} aria-label="Your profile">
+                <UserRound size={19} />
+              </Link>
+              <button type="button" onClick={openCart} className={iconBtn} aria-label={`Open bag, ${cartCount} items`}>
+                <ShoppingBag size={19} />
+                <Badge count={cartCount} tone={tone} />
+              </button>
+
+              {/* Mobile menu toggle */}
+              <button
+                type="button"
+                onClick={() => setShowMenu((s) => !s)}
+                className={`${iconBtn} lg:hidden`}
+                aria-label={showMenu ? 'Close menu' : 'Open menu'}
+                aria-expanded={showMenu}
+                aria-controls="mobile-menu"
+              >
+                <span className="relative block h-3 w-5">
+                  <span
+                    className={`absolute left-0 h-[2px] w-5 rounded-full bg-current transition-transform duration-500 ease-out-expo ${
+                      showMenu ? 'top-[5px] rotate-45' : 'top-0'
+                    }`}
+                  />
+                  <span
+                    className={`absolute left-0 h-[2px] rounded-full bg-current transition-all duration-500 ease-out-expo ${
+                      showMenu ? 'top-[5px] w-5 -rotate-45' : 'top-[10px] w-3.5'
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
+          </nav>
+
+          <MegaMenu open={megaOpen} onEnter={openMega} onLeave={closeMega} onClose={() => setMegaOpen(false)} />
         </div>
+      </motion.header>
 
-        {/* Desktop Utility Actions (Wishlist, Cart, Account) */}
-        <div className="hidden sm:flex items-center gap-2">
-          {/* Wishlist button */}
-          <Link
-            to='/wishlist'
-            className='inline-flex items-center justify-center p-2.5 rounded-xl text-zinc-300 hover:text-rose-400 hover:bg-zinc-800/60 transition-all relative'
-            aria-label={`Wishlist with ${wishlistCount} items`}
-          >
-            <Heart size={19} className={wishlistCount > 0 ? 'text-rose-400 fill-rose-400/20' : ''} />
-            {wishlistCount > 0 && (
-              <span className='bg-rose-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full absolute -top-1 -right-1 font-bold'>
-                {wishlistCount}
-              </span>
-            )}
-          </Link>
+      {/* Dim page behind the mega menu */}
+      <AnimatePresence>
+        {megaOpen && (
+          <motion.div
+            key="mega-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 hidden bg-ink/30 backdrop-blur-[2px] lg:block"
+            onMouseEnter={closeMega}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
-          {/* Cart button */}
-          <Link
-            to='/cart'
-            className='inline-flex items-center justify-center p-2.5 rounded-xl text-zinc-300 hover:text-brand hover:bg-zinc-800/60 transition-all relative'
-            aria-label={`Shopping cart with ${cartCount} items`}
-          >
-            <ShoppingBag size={19} className={cartCount > 0 ? 'text-brand' : ''} />
-            {cartCount > 0 && (
-              <span className='bg-brand text-zinc-950 text-[10px] w-4 h-4 flex items-center justify-center rounded-full absolute -top-1 -right-1 font-bold'>
-                {cartCount}
-              </span>
-            )}
-          </Link>
-
-          {/* Profile link */}
-          <Link
-            to='/profile'
-            className={`inline-flex items-center justify-center p-2.5 rounded-xl transition-all ml-1 ${
-              location.pathname === '/profile'
-                ? 'text-brand bg-brand/10'
-                : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60'
-            }`}
-            aria-label="Open profile"
-          >
-            <FaRegUser size={15} />
-          </Link>
-        </div>
-
-        {/* Mobile menu icon controls */}
-        <div className='flex items-center gap-3 sm:hidden z-50'>
-          <Link to='/wishlist' className="relative p-1.5 text-zinc-300" aria-label="Wishlist">
-            <Heart size={20} className={wishlistCount > 0 ? 'text-rose-400 fill-rose-400/20' : ''} />
-            {wishlistCount > 0 && (
-              <span className='bg-rose-500 text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full absolute -top-1 -right-1 font-bold'>
-                {wishlistCount}
-              </span>
-            )}
-          </Link>
-          <Link to='/cart' className='relative p-1.5 text-zinc-300' aria-label="Shopping cart">
-            <ShoppingBag size={20} className={cartCount > 0 ? 'text-brand' : ''} />
-            {cartCount > 0 && (
-              <span className='bg-brand text-zinc-950 text-[9px] w-4 h-4 flex items-center justify-center rounded-full absolute -top-1 -right-1 font-bold'>
-                {cartCount}
-              </span>
-            )}
-          </Link>
-          <button
-            onClick={toggleMenu}
-            className='p-1.5 text-zinc-300 hover:text-white transition-all'
-            aria-label={showMenu ? "Close menu" : "Open menu"}
-            aria-expanded={showMenu}
-          >
-            {showMenu ? <HiMenuAlt1 size={26} /> : <HiMenuAlt3 size={26} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
       <MobileMenu showMenu={showMenu} setShowMenu={setShowMenu} />
-    </nav>
-  )
-}
+    </>
+  );
+};
 
-export default Navbar
+export default Navbar;

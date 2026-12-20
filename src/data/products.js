@@ -1,4 +1,6 @@
-// Enriched product dataset for SoleFlow store
+// Product catalogue for the SoleFlow store.
+// Photography: official Nike product imagery (static.nike.com), one unique set per product.
+// `colorway` / `swatches` describe the colours shown in each product's photos.
 const products = [
   {
     id: 1,
@@ -20,6 +22,10 @@ const products = [
     featured: true,
     tags: ["running", "lifestyle", "air max"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Cool Grey / Orange",
+    swatches: ['#8A96A3', '#E9E9E7', '#F26A2E'],
+    isNew: true,
+    limited: false,
   },
   {
     id: 2,
@@ -41,6 +47,10 @@ const products = [
     featured: true,
     tags: ["lifestyle", "cushioning", "popular"],
     sizes: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10"],
+    colorway: "Light Silver / Green",
+    swatches: ['#D8DCD6', '#3DDC6A'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 3,
@@ -62,6 +72,10 @@ const products = [
     featured: false,
     tags: ["streetwear", "air max"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10"],
+    colorway: "Triple White",
+    swatches: ['#F4F4F2', '#CFD9DF'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 4,
@@ -83,6 +97,10 @@ const products = [
     featured: true,
     tags: ["heritage", "classic", "air max"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "Sail / Pink",
+    swatches: ['#E9DCC6', '#E84A6B'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 5,
@@ -104,6 +122,10 @@ const products = [
     featured: true,
     tags: ["flyknit", "futuristic", "premium"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Triple Black",
+    swatches: ['#151515', '#3A3F46'],
+    isNew: false,
+    limited: true,
   },
   {
     id: 6,
@@ -125,6 +147,10 @@ const products = [
     featured: false,
     tags: ["tuned air", "bold", "streetwear"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10"],
+    colorway: "Black / Orange",
+    swatches: ['#16171B', '#E2702A'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 7,
@@ -146,6 +172,10 @@ const products = [
     featured: false,
     tags: ["futura", "lifestyle", "metallic"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Metallic Silver / Red",
+    swatches: ['#C7CCD3', '#D62F2F'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 8,
@@ -167,6 +197,10 @@ const products = [
     featured: false,
     tags: ["retro", "everyday", "budget"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "White / Black",
+    swatches: ['#F2F2F2', '#1A1A1A'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 9,
@@ -188,6 +222,10 @@ const products = [
     featured: true,
     tags: ["premium", "leather", "limited"],
     sizes: ["UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Metallic Silver / Red",
+    swatches: ['#CFD2D6', '#D9452F'],
+    isNew: false,
+    limited: true,
   },
   {
     id: 10,
@@ -209,6 +247,10 @@ const products = [
     featured: false,
     tags: ["vapormax", "flyknit", "lightweight"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Olive / Pink Foam",
+    swatches: ['#59603C', '#F2C9CF'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 11,
@@ -230,6 +272,10 @@ const products = [
     featured: true,
     tags: ["iconic", "waffle sole", "heritage"],
     sizes: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Grey / Pink / Black",
+    swatches: ['#B9BABB', '#F0429A', '#1B1B1B'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 12,
@@ -251,6 +297,10 @@ const products = [
     featured: false,
     tags: ["vapormax", "women", "flyknit"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Sail / Silver",
+    swatches: ['#EBE7DC', '#C9C9C9'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 13,
@@ -272,6 +322,10 @@ const products = [
     featured: false,
     tags: ["tuned air", "gradient"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Black / Blue / Red Gradient",
+    swatches: ['#141414', '#4AA3F0', '#E8423B'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 14,
@@ -293,6 +347,10 @@ const products = [
     featured: true,
     tags: ["platform", "stacked air", "statement"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "White / Teal / Black",
+    swatches: ['#F2F2F2', '#23C5C6', '#2A2A2E'],
+    isNew: true,
+    limited: false,
   },
   {
     id: 15,
@@ -314,6 +372,10 @@ const products = [
     featured: false,
     tags: ["skateboarding", "signature", "durable"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10"],
+    colorway: "Summit White / Clay",
+    swatches: ['#ECE8E1', '#D8572A', '#C49A63'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 16,
@@ -335,6 +397,10 @@ const products = [
     featured: false,
     tags: ["basketball", "court", "traction"],
     sizes: ["UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "Teal / Gold",
+    swatches: ['#13A8A2', '#F2B429', '#1E2A4A'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 17,
@@ -356,6 +422,10 @@ const products = [
     featured: false,
     tags: ["essential", "premium", "suede"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10"],
+    colorway: "Olive / Brown / Tan",
+    swatches: ['#5D6B3A', '#8A5A35', '#D8C59A'],
+    isNew: false,
+    limited: true,
   },
   {
     id: 18,
@@ -377,6 +447,10 @@ const products = [
     featured: false,
     tags: ["drift", "armored", "futuristic"],
     sizes: ["UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Triple Black",
+    swatches: ['#131313', '#34373C'],
+    isNew: true,
+    limited: false,
   },
   {
     id: 19,
@@ -398,6 +472,10 @@ const products = [
     featured: false,
     tags: ["football", "cleats", "speed"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10"],
+    colorway: "Glacier Blue",
+    swatches: ['#CDEFF2', '#1AA6D9'],
+    isNew: true,
+    limited: false,
   },
   {
     id: 20,
@@ -419,6 +497,10 @@ const products = [
     featured: false,
     tags: ["slide", "sandal", "recovery"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Black / Anthracite",
+    swatches: ['#1B1B1D', '#5E6166'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 21,
@@ -440,6 +522,10 @@ const products = [
     featured: true,
     tags: ["dynamic air", "next gen", "special edition"],
     sizes: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+    colorway: "Black / Blue / Volt",
+    swatches: ['#121418', '#2A63D8', '#C9E33A'],
+    isNew: true,
+    limited: true,
   },
   {
     id: 22,
@@ -461,6 +547,10 @@ const products = [
     featured: true,
     tags: ["jordan", "low top", "streetwear"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Bordeaux / White",
+    swatches: ['#7D1F4C', '#F4F2EF'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 23,
@@ -482,6 +572,10 @@ const products = [
     featured: false,
     tags: ["sustainable", "af1", "classic"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "Sail / Lime",
+    swatches: ['#ECEADE', '#D9F2A3'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 24,
@@ -503,6 +597,10 @@ const products = [
     featured: false,
     tags: ["running", "jogging", "breathable"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Mint / Silver",
+    swatches: ['#A8E6E0', '#C0C4C8'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 25,
@@ -524,6 +622,10 @@ const products = [
     featured: false,
     tags: ["road running", "foam", "lightweight"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Ivory / Gold",
+    swatches: ['#ECE8E0', '#C99847'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 26,
@@ -545,6 +647,10 @@ const products = [
     featured: true,
     tags: ["layered", "shadow", "trendy"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "White / Pink / Blue",
+    swatches: ['#F5F5F5', '#E93D8F', '#2A9BD8'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 27,
@@ -566,6 +672,10 @@ const products = [
     featured: false,
     tags: ["kids", "easy slip-on", "playtime"],
     sizes: ["UK 1", "UK 2", "UK 3"],
+    colorway: "Sail / Forest Green",
+    swatches: ['#EFE7D4', '#1F4A35'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 28,
@@ -587,6 +697,10 @@ const products = [
     featured: false,
     tags: ["kids", "excee", "durable"],
     sizes: ["UK 1", "UK 2", "UK 3"],
+    colorway: "Black / Royal Blue",
+    swatches: ['#1A1A1A', '#2A52C8', '#F2F2F2'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 29,
@@ -608,6 +722,10 @@ const products = [
     featured: false,
     tags: ["kids", "retro"],
     sizes: ["UK 1", "UK 2", "UK 3"],
+    colorway: "White / Green / Black",
+    swatches: ['#F3F3F3', '#2C6E57', '#1A1A1A'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 30,
@@ -629,6 +747,10 @@ const products = [
     featured: true,
     tags: ["kids", "big air"],
     sizes: ["UK 1", "UK 2", "UK 3"],
+    colorway: "Triple Black",
+    swatches: ['#121212', '#2E2E30'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 31,
@@ -650,6 +772,10 @@ const products = [
     featured: false,
     tags: ["flyknit", "cozy", "slip-on"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Mauve / Grey",
+    swatches: ['#A58A95', '#7D7D7D'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 32,
@@ -671,6 +797,10 @@ const products = [
     featured: true,
     tags: ["zoomx", "marathon", "cushioned"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "Glacier Blue / Black",
+    swatches: ['#BFE7EA', '#141414'],
+    isNew: true,
+    limited: false,
   },
   {
     id: 33,
@@ -692,6 +822,10 @@ const products = [
     featured: false,
     tags: ["slide", "jordan", "luxury"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Soft Pink",
+    swatches: ['#F2B2AD'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 34,
@@ -713,6 +847,10 @@ const products = [
     featured: true,
     tags: ["basketball", "gt cut", "zoomx"],
     sizes: ["UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "Cool Grey / White",
+    swatches: ['#6F7F88', '#F2F2F2', '#2A2A2A'],
+    isNew: true,
+    limited: false,
   },
   {
     id: 35,
@@ -734,6 +872,10 @@ const products = [
     featured: false,
     tags: ["trail", "outdoor", "rugged"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7"],
+    colorway: "Lilac / Black",
+    swatches: ['#C3B2E2', '#1C1C1C', '#C9A54A'],
+    isNew: false,
+    limited: false,
   },
   {
     id: 36,
@@ -755,6 +897,10 @@ const products = [
     featured: true,
     tags: ["gym", "training", "metcon"],
     sizes: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+    colorway: "Teal / Multicolour",
+    swatches: ['#1FB3B0', '#F2E05A', '#E97AB0'],
+    isNew: true,
+    limited: false,
   },
 ];
 

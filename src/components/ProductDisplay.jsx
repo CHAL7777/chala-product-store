@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import { ShopContext } from '../context/ShopContext'
 import { Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
