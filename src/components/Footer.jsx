@@ -28,7 +28,8 @@ const COLUMNS = [
   {
     title: 'Company',
     links: [
-      { label: 'Our story', to: '/#story' },
+      { label: 'About SOLEVA', to: '/about' },
+      { label: 'Our founder', to: '/about#founder' },
       { label: 'Profile', to: '/profile' },
       { label: 'Source code', href: 'https://github.com/CHAL7777/chala-product-store' },
     ],
@@ -84,7 +85,7 @@ const Footer = () => (
 
       <div className="mt-16 flex flex-col-reverse items-start justify-between gap-6 border-t border-white/10 pt-8 md:flex-row md:items-center">
         <p className="text-xs leading-relaxed text-white/40">
-          &copy; {new Date().getFullYear()} SoleFlow. Developed by{' '}
+          &copy; {new Date().getFullYear()} SOLEVA. Developed by{' '}
           <a href="https://github.com/CHAL7777" target="_blank" rel="noopener noreferrer" className="text-white/70 hover:text-white">
             CHAL7777
           </a>
@@ -122,7 +123,7 @@ const Footer = () => (
 
     {/* Giant wordmark */}
     <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden">
-      <p className="font-display translate-y-[18%] text-center text-[25vw] leading-[0.8] text-white/[0.05]">SoleFlow</p>
+      <p className="font-display translate-y-[18%] text-center text-[25vw] leading-[0.8] text-white/[0.05]">Soleva</p>
     </div>
   </footer>
 );

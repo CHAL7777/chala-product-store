@@ -11,7 +11,7 @@ const NotFoundPage = ({ standalone = false }) => {
     <div className={`grain relative overflow-hidden bg-ink text-white ${standalone ? 'min-h-screen' : 'min-h-[80vh]'}`}>
       {standalone && (
         <div className="section-container pt-6">
-          <Link to="/" aria-label="SoleFlow home">
+          <Link to="/" aria-label="SOLEVA home">
             <Logo tone="light" />
           </Link>
         </div>

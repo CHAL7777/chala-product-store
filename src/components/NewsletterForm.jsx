@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
-const KEY = 'soleflow_newsletter';
+const KEY = 'soleva_newsletter';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**

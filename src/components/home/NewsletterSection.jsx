@@ -20,7 +20,7 @@ const NewsletterSection = () => (
       <div className="lg:col-span-5">
         <Reveal delay={0.15} className="mb-6 max-w-md text-base leading-relaxed text-ink/80">
           Early access to limited releases, restock alerts and 10% off your first order with code{' '}
-          <span className="rounded bg-ink px-1.5 py-0.5 font-mono text-sm text-white">SOLEFLOW10</span>.
+          <span className="rounded bg-ink px-1.5 py-0.5 font-mono text-sm text-white">SOLEVA10</span>.
         </Reveal>
         <Reveal delay={0.25}>
           <NewsletterForm size="lg" id="home-newsletter" />

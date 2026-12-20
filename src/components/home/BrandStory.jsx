@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import LifestyleImage from '../ui/LifestyleImage';
 import { RevealLines, Reveal } from '../ui/Reveal';
 import { LIFESTYLE } from '../../lib/images';
+import { LogoMark } from '../ui/Logo';
+import { FounderSignature } from '../FounderSection';
 import { storeStats } from '../../data/collections';
 
 /** Animated number that counts up once in view. */
@@ -73,7 +76,7 @@ const BrandStory = () => {
                 <textPath href="#circle">AUTHENTIC · CURATED · ENGINEERED · </textPath>
               </text>
             </svg>
-            <span className="font-display text-5xl">SF</span>
+            <LogoMark className="h-16 w-16 md:h-20 md:w-20" accent="#FFFFFF" />
           </motion.div>
         </div>
 
@@ -86,7 +89,7 @@ const BrandStory = () => {
           <RevealLines lines={['Built in motion.', 'Worn for life.']} className="font-display text-display-md text-ink" />
           <div className="mt-8 space-y-5 text-base leading-relaxed text-ink/65 md:text-lg text-pretty">
             <Reveal delay={0.1}>
-              SoleFlow started with a simple idea: the right pair changes how you move through the day. We hand-pick
+              SOLEVA started with a simple idea: the right pair changes how you move through the day. We hand-pick
               every silhouette for its cushioning, construction and character — from heritage Air Max icons to
               next-generation runners.
             </Reveal>
@@ -95,6 +98,12 @@ const BrandStory = () => {
               no-questions-asked return policy.
             </Reveal>
           </div>
+          <Reveal delay={0.24} className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink/10 pt-6">
+            <FounderSignature />
+            <Link to="/about" className="link-underline text-sm font-semibold text-ink/70 hover:text-ink">
+              Read our story
+            </Link>
+          </Reveal>
 
           <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[1.5rem] border border-ink/10 bg-ink/10">
             {STATS.map((s, i) => (

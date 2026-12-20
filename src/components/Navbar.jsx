@@ -17,7 +17,8 @@ export const NavbarMenu = [
   { id: 4, title: 'Women', link: '/womens' },
   { id: 5, title: 'Kids', link: '/kids' },
   { id: 6, title: 'Limited', link: '/products?collection=limited' },
-  { id: 7, title: 'Contact', link: '/contact' },
+  { id: 7, title: 'About', link: '/about' },
+  { id: 8, title: 'Contact', link: '/contact' },
 ];
 
 const Badge = ({ count, tone }) => (
@@ -117,7 +118,7 @@ const Navbar = () => {
             className="section-container flex h-[var(--nav-h)] items-center justify-between gap-6"
             aria-label="Main navigation"
           >
-            <Link to="/" aria-label="SoleFlow home" className="shrink-0">
+            <Link to="/" aria-label="SOLEVA home" className="shrink-0">
               <Logo tone={tone} />
             </Link>
 

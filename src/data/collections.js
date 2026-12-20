@@ -42,7 +42,7 @@ export const COLLECTIONS = {
   featured: {
     id: 'featured',
     label: 'Featured',
-    blurb: 'Hand-picked by the SoleFlow team.',
+    blurb: 'Hand-picked by the SOLEVA team.',
     filter: (p) => p.featured,
   },
 };

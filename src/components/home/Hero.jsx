@@ -123,7 +123,7 @@ const Hero = () => {
     <section
       ref={heroRef}
       className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink text-white"
-      aria-label="SoleFlow featured sneaker"
+      aria-label="SOLEVA featured sneaker"
     >
       {/* Colourway glows (cross-faded) */}
       {VARIANTS.map((v, i) => (
@@ -155,7 +155,7 @@ const Hero = () => {
         className="pointer-events-none absolute inset-0 z-0 flex items-start pt-[calc(var(--nav-h)+6.5rem)] landscape:items-center landscape:pt-0"
       >
         <div className="section-container">
-          <h1 className="sr-only">SoleFlow — premium sneakers. Step into the flow.</h1>
+          <h1 className="sr-only">SOLEVA — premium sneakers. Step into your flow.</h1>
           <RevealLines
             as="div"
             animate="show"
@@ -165,7 +165,7 @@ const Hero = () => {
             lines={[
               <span key="a" className="block">Step into</span>,
               <span key="gap" className="block h-[clamp(5rem,20vh,15rem)]" aria-hidden="true" />,
-              <span key="b" className="block text-right text-outline-white">the flow</span>,
+              <span key="b" className="block text-right text-outline-white">your flow</span>,
             ]}
           />
         </div>
@@ -260,7 +260,7 @@ const Hero = () => {
             <span className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-white/80">
               {show3D ? (
                 <>
-                  Flow 01<span className="hidden sm:inline"> · Signature concept</span>
+                  Soleva 01<span className="hidden sm:inline"> · Signature concept</span>
                 </>
               ) : (
                 <>
@@ -301,7 +301,7 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.6, delay: 0.8 }}
-              className="pointer-events-none absolute left-1/2 top-[54%] hidden -translate-x-1/2 md:top-[70%] md:block"
+              className="pointer-events-none absolute left-1/2 top-[54%] hidden -translate-x-1/2 md:top-[75%] md:block"
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-ink/40 px-3.5 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-white/75 backdrop-blur-md">
                 <MoveHorizontal size={13} /> {canHover ? 'Drag to rotate' : 'Swipe to rotate'}

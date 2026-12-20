@@ -52,7 +52,7 @@ const Description = ({ product }) => {
           </div>
           <div>
             <dt className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">Style</dt>
-            <dd className="mt-0.5 font-medium text-ink">SF-{String(product?.id).padStart(4, '0')}</dd>
+            <dd className="mt-0.5 font-medium text-ink">SV-{String(product?.id).padStart(4, '0')}</dd>
           </div>
           <div className="col-span-2">
             <dt className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink/45">Best for</dt>

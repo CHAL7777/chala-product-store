@@ -20,7 +20,7 @@ export const PromoField = () => {
       setCode('');
       setError('');
     } else {
-      setError('That code isn’t valid. Try SOLEFLOW10.');
+      setError('That code isn’t valid. Try SOLEVA10.');
     }
   };
 
@@ -52,7 +52,7 @@ export const PromoField = () => {
               setCode(e.target.value);
               setError('');
             }}
-            placeholder="SOLEFLOW10"
+            placeholder="SOLEVA10"
             className="field-input rounded-full py-3 pl-10 font-mono uppercase"
             aria-invalid={!!error}
             aria-describedby={error ? 'promo-error' : undefined}

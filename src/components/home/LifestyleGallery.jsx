@@ -22,7 +22,7 @@ const LifestyleGallery = () => {
       <div className="section-container">
         <SectionHeader
           index="07"
-          eyebrow="#StepIntoTheFlow"
+          eyebrow="#StepIntoYourFlow"
           lines={['Worn, not', 'stored']}
           description="How the community styles their pairs. Tap a shot to shop the look."
         />

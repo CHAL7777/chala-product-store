@@ -38,7 +38,7 @@ const pageCopy = ({ category, collection, query }) => {
             ? 'From cloud-soft runners to statement lifestyle icons.'
             : 'Performance cushioning and street-ready silhouettes.',
     };
-  return { eyebrow: 'The SoleFlow edit', title: ['Shop', 'all'], blurb: 'Premium footwear engineered for performance, comfort and street-ready style.' };
+  return { eyebrow: 'The SOLEVA edit', title: ['Shop', 'all'], blurb: 'Premium footwear engineered for performance, comfort and street-ready style.' };
 };
 
 const ProductsPage = ({ defaultCategory = 'all' }) => {

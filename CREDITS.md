@@ -12,7 +12,7 @@ meshopt geometry compression, mesh quantization and textures resized to 1024 px
 WebP (7.8 MB → 0.56 MB). All three colourway variants are preserved.
 File: `public/models/flow-shoe.glb`.
 
-The model is presented on the site as the SoleFlow “Flow 01” signature concept; it is
+The model is presented on the site as the SOLEVA “Soleva 01” signature concept; it is
 not one of the catalogue products.
 
 ## Lifestyle photography

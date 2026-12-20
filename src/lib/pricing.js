@@ -27,8 +27,8 @@ export const SHIPPING_METHODS = {
 
 /** Promo codes → discount rate */
 export const PROMO_CODES = {
-  SOLEFLOW10: 0.1,
-  SOLEFLOW: 0.1,
+  SOLEVA10: 0.1,
+  SOLEVA: 0.1,
 };
 
 const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: CURRENCY });

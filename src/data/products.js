@@ -1,4 +1,4 @@
-// Product catalogue for the SoleFlow store.
+// Product catalogue for the SOLEVA store.
 // Photography: official Nike product imagery (static.nike.com), one unique set per product.
 // `colorway` / `swatches` describe the colours shown in each product's photos.
 const products = [

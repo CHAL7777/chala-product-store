@@ -1,4 +1,6 @@
-# SoleFlow 👟
+# SOLEVA 👟
+
+**Step into your flow.** — Founded by **Chalex Gobena**, Founder & Creative Director.
 
 A premium sneaker storefront built with **React**, **Tailwind CSS**, **Framer Motion** and **React Three Fiber** — featuring a real-time, interactive 3D shoe in the hero, editorial product storytelling and a complete shopping flow from discovery to order confirmation.
 
@@ -7,6 +9,7 @@ A premium sneaker storefront built with **React**, **Tailwind CSS**, **Framer Mo
 ## Highlights
 
 - **Interactive 3D hero** — a real glTF sneaker rendered with Three.js: floating idle motion, drag-to-rotate with inertia, mouse-follow tilt, scroll-linked rotation, hover lift and three live colourways (`KHR_materials_variants`) with an animated spin transition. Studio lighting is procedural (no HDR download); the render loop pauses when the hero is off-screen.
+- **SOLEVA identity** — forward-leaning S monogram, branded loading screen, About page with a founder section.
 - **Editorial design system** — ink / bone / ember palette, Archivo variable type (extra-condensed display + text), Geist Mono spec labels, grain textures and line-mask headline reveals.
 - **Shopping flow** — mega menu, ⌘K live search, URL-driven catalogue filters (category, collection, size, price, rating, availability, sale), product cards with hover image swap + quick add by size, product gallery with zoom/swipe, size guide, size-aware bag drawer, promo codes, free-delivery meter, multi-step checkout with validation and an order confirmation page.
 - **Collections** — New arrivals, Best sellers, Trending and Limited editions, all derived from catalogue data.
@@ -46,13 +49,13 @@ src/
 │   ├── home/          # Hero (3D), marquee, collections, campaign, story, gallery…
 │   ├── three/         # ShoeStage — lazy-loaded React Three Fiber scene
 │   ├── ui/            # Design-system primitives (Reveal, Magnetic, Price, ProductImage…)
-│   └── *.jsx          # Navbar, MegaMenu, SearchOverlay, CartDrawer, ProductCard…
+│   └── *.jsx          # Navbar, MegaMenu, SearchOverlay, CartDrawer, Preloader, FounderSection…
 ├── context/           # Shop (cart, promo, orders), Wishlist, Toast, UI (drawer/search)
 ├── data/              # products.js catalogue + collections.js selectors
 ├── hooks/             # useProducts (URL-driven filters), useMediaQuery, …
 ├── lib/               # pricing rules, image helpers, search, motion presets
 ├── layouts/           # RootLayout (nav, page transitions, overlays)
-└── pages/             # Home, Products, Product detail, Cart, Checkout, Order, …
+└── pages/             # Home, About, Products, Product detail, Cart, Checkout, Order, …
 public/models/         # flow-shoe.glb (compressed 3D model)
 ```
 
@@ -70,7 +73,10 @@ are the integration points for a real API and payment provider.
 Testimonials in `src/components/home/Testimonials.jsx` are **sample content** — replace
 them with real, verified reviews before going live.
 
-Promo code for testing: `SOLEFLOW10` (10% off).
+Promo code for testing: `SOLEVA10` (10% off).
+
+The founder's name, title and message live in `FOUNDER` in `src/components/FounderSection.jsx`
+(add a portrait by setting `photo`).
 
 ## Credits
 
@@ -78,4 +84,4 @@ See [CREDITS.md](./CREDITS.md) for the 3D model licence and photography sources.
 
 ## License
 
-This project is for educational purposes and portfolio showcase.
+© SOLEVA. This project is for educational purposes and portfolio showcase.

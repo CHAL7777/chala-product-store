@@ -4,9 +4,9 @@ import { getDiscountRate, getShippingCost, PROMO_CODES } from '../lib/pricing';
 
 export const ShopContext = createContext(null);
 
-const CART_KEY = 'soleflow_cart';
-const PROMO_KEY = 'soleflow_promo';
-const ORDERS_KEY = 'soleflow_orders';
+const CART_KEY = 'soleva_cart';
+const PROMO_KEY = 'soleva_promo';
+const ORDERS_KEY = 'soleva_orders';
 
 /**
  * Cart lines are stored as { [lineKey]: quantity }.
@@ -53,7 +53,7 @@ const pruneCart = (cart) => {
 const generateOrderId = () => {
   const stamp = Date.now().toString(36).toUpperCase().slice(-5);
   const rand = Math.random().toString(36).toUpperCase().slice(2, 5);
-  return `SF-${stamp}${rand}`;
+  return `SV-${stamp}${rand}`;
 };
 
 export const ShopContextProvider = (props) => {

@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import CartDrawer from '../components/CartDrawer';
 import SearchOverlay from '../components/SearchOverlay';
+import Preloader from '../components/Preloader';
 import { EASE_OUT_EXPO } from '../lib/motion';
 
 const PageFallback = () => (
@@ -55,6 +56,7 @@ const RootLayout = () => {
       <Footer />
       <CartDrawer />
       <SearchOverlay />
+      <Preloader />
       {/* Key by pathname: fresh page loads all share the "default" location key,
           which would otherwise restore the previous page's scroll position. */}
       <ScrollRestoration getKey={(loc) => loc.pathname} />

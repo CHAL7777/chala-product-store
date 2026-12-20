@@ -22,7 +22,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const loadProfile = () => {
   try {
-    return JSON.parse(localStorage.getItem('soleflow_profile') || 'null');
+    return JSON.parse(localStorage.getItem('soleva_profile') || 'null');
   } catch {
     return null;
   }

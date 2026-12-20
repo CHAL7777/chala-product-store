@@ -5,7 +5,7 @@ const WishlistContext = createContext(null);
 export const WishlistProvider = ({ children }) => {
   const [wishlist, setWishlist] = useState(() => {
     try {
-      const saved = localStorage.getItem('soleflow_wishlist');
+      const saved = localStorage.getItem('soleva_wishlist');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -14,7 +14,7 @@ export const WishlistProvider = ({ children }) => {
 
   useEffect(() => {
     try {
-      localStorage.setItem('soleflow_wishlist', JSON.stringify(wishlist));
+      localStorage.setItem('soleva_wishlist', JSON.stringify(wishlist));
     } catch (err) {
       console.error('Failed to save wishlist:', err);
     }

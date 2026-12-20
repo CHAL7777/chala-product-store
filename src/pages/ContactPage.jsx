@@ -7,7 +7,7 @@ import { LIFESTYLE } from '../lib/images';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const CHANNELS = [
-  { Icon: Mail, title: 'Email', value: 'support@soleflow.store', note: 'Replies within 24 hours', href: 'mailto:support@soleflow.store' },
+  { Icon: Mail, title: 'Email', value: 'support@soleva.store', note: 'Replies within 24 hours', href: 'mailto:support@soleva.store' },
   { Icon: Phone, title: 'Phone', value: '+1 (800) 555-7653', note: 'Mon–Fri, 9am–6pm EST', href: 'tel:+18005557653' },
   { Icon: MapPin, title: 'Studio', value: '100 Innovation Way, Suite 400', note: 'Portland, OR 97201' },
 ];

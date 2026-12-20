@@ -108,8 +108,9 @@ function Shoe({ variant, accent, scrollProgress, pointer, drag, reduced, onReady
   // (see Hero.jsx), so we place the shoe in the gap between its two lines,
   // computed from the same CSS clamp() values the headline uses.
   const portrait = size.width < size.height;
-  const fit = portrait ? Math.min(viewport.width / 4.2, viewport.height / 8.5) : Math.min(1, viewport.width / 6.2);
-  let baseY = 0.05;
+  const fit = portrait ? Math.min(viewport.width / 4.2, viewport.height / 8.5) : Math.min(0.9, viewport.width / 6.9);
+  // Landscape: lifted slightly so the sole clears the second headline line.
+  let baseY = 0.2;
   if (portrait) {
     const clamp = (min, v, max) => Math.min(max, Math.max(min, v));
     const lineH = clamp(68, size.width * 0.125, 200) * 0.82; // text-[clamp(4.25rem,12.5vw,12.5rem)] leading-[0.82]

@@ -12,8 +12,8 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 import { EASE_OUT_EXPO } from '../lib/motion';
 
 const defaultProfile = {
-  name: 'Alex Morgan',
-  email: 'alex@soleflow.store',
+  name: 'Chale Gobena',
+  email: 'chale@soleva.store',
   phone: '+1 (555) 000-0124',
   city: 'Portland, OR',
   size: 'US 9',
@@ -38,8 +38,15 @@ const ProfilePage = () => {
 
   const [profile, setProfile] = useState(() => {
     try {
-      const savedProfile = localStorage.getItem('soleflow_profile');
-      return savedProfile ? { ...defaultProfile, ...JSON.parse(savedProfile) } : defaultProfile;
+      const savedProfile = localStorage.getItem('soleva_profile');
+      if (!savedProfile) return defaultProfile;
+      const saved = JSON.parse(savedProfile);
+      // Replace the old placeholder owner (Alex Morgan) if it was ever saved.
+      if (saved.name === 'Alex Morgan') {
+        saved.name = defaultProfile.name;
+        if (/^alex@sole(flow|va)\.store$/.test(saved.email || '')) saved.email = defaultProfile.email;
+      }
+      return { ...defaultProfile, ...saved };
     } catch {
       return defaultProfile;
     }
@@ -55,7 +62,7 @@ const ProfilePage = () => {
       email: draftProfile.email.trim() || defaultProfile.email,
     };
     try {
-      localStorage.setItem('soleflow_profile', JSON.stringify(nextProfile));
+      localStorage.setItem('soleva_profile', JSON.stringify(nextProfile));
     } catch {
       // The profile remains available for the current session if storage is unavailable.
     }
@@ -90,7 +97,7 @@ const ProfilePage = () => {
               {getInitials(profile.name)}
             </div>
             <div>
-              <p className="eyebrow text-white/50">Your SoleFlow space</p>
+              <p className="eyebrow text-white/50">Your SOLEVA space</p>
               <h1 className="mt-1 font-display text-5xl leading-none sm:text-6xl">{profile.name}</h1>
               <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/60">
                 <span>{profile.email}</span>
@@ -98,7 +105,7 @@ const ProfilePage = () => {
                   <MapPin size={13} /> {profile.city}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <ShieldCheck size={13} className="text-ember" /> Flow member
+                  <ShieldCheck size={13} className="text-ember" /> SOLEVA member
                 </span>
               </p>
             </div>

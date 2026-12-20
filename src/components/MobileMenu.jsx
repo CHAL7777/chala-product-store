@@ -78,7 +78,7 @@ const MobileMenu = ({ showMenu, setShowMenu }) => {
               </Link>
             </div>
             <div className="mt-6 flex items-center justify-between pb-2 text-xs text-ink/50">
-              <span>&copy; {new Date().getFullYear()} SoleFlow</span>
+              <span>&copy; {new Date().getFullYear()} SOLEVA</span>
               <div className="flex items-center gap-4">
                 <a href="https://github.com/CHAL7777" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                   <FaGithub size={18} />
